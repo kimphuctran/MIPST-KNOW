@@ -1,0 +1,27 @@
+# Local Python tools and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+node_modules/
+.DS_Store
+
+# Raw downloads, prepared arrays and local renders
+/inputs/
+/input/
+*.zip
+*.npz
+*.npy
+*.xlsx
+*.csv.gz
+/paper/
+*.pdf
+*.tex
+*.aux
+*.out
+*.log
+*.synctex.gz
+
+# Keep study/results/*.csv and lab-data.js under version control.
