@@ -3,6 +3,7 @@
 (function main(data) {
   const policies = {
     joint: ['Joint protection', 'Fits the worst of six violations using all within-group pair tables. It targets at most 5% new errors per incumbent and no increase in priced loss against any of them.'],
+    emp_joint: ['Empirical joint law','Uses the same six requirements as joint protection, with the empirical joint distribution of the planning rows.'],
     pair: ['Paired probabilities', 'Minimises worst harm across joint laws consistent with all measured pairs in the same group. It has no secondary cost target.'],
     single: ['Individual probabilities', 'Minimises worst harm across all laws with the measured class frequencies and individual panel probabilities.'],
     floor: ['Empirical protection', 'Minimises the largest new-error rate on the planning data, then selects the lowest priced loss at that optimum.'],
@@ -97,7 +98,16 @@
     write('reduction',msg('reduce',{n,a:pct(one),b:pct(two)}));
     el('joint').replaceChildren(make('strong',joint<=0?words.yes:words.no),
       document.createTextNode(' '+msg('jointResult',{a:sign(joint),b:sign(point.single_combined)})));
-    write('local',integer(point.local));
+    write('local',integer(point.compact));
+    const forms = el('exact-forms');
+    forms.replaceChildren();
+    for(const [id,key] of [['tagged','formLeaf'],['prices','formPrice'],['both','formBoth']]) {
+      const row = make('tr'),label = make('th',words[key]);
+      label.scope='row';
+      const [columns,seconds]=point.forms[id];
+      row.append(label,make('td',integer(columns)),make('td',decimal(seconds,3)+' s'));
+      forms.append(row);
+    }
     write('states',integer(point.states));
     const dim = point.full;
     if (dim.length>10) {
@@ -130,6 +140,9 @@
     const pol = el('policy').value;
     const {family:r,planning:a,held:b,count} = record(key,pol);
     write('split',msg('split',{p:r.panels,k:r.classes,n:integer(r.train),a:integer(r.plan),b:integer(count)}));
+    const range = data.ties[key][pol];
+    el('sensitivity').hidden = !range;
+    if (range) write('sensitivity',msg('near',{lo:pct(range[0],3),hi:pct(range[1],3)}));
     write('fit',pct(a.H));
     write('held',pct(b.H));
     write('union',pct(b.union));
@@ -154,7 +167,7 @@
     }
     write('bar-scale',msg('axis',{x:pct(limit,0)}));
     let note = policyText(pol)[1];
-    if (pol==='joint') note += ' '+msg('worstFit',{x:sign(a.worst_fit)});
+    if (pol==='joint'||pol==='emp_joint') note += ' '+msg('worstFit',{x:sign(a.worst_fit)});
     if (['single','pair'].includes(pol)) note += ' '+msg('worstRate',{x:pct(a.worst_fit)});
     if (pol==='raw_fixed') note += ' '+msg('picked',{x:r.raw.replace('-',', ')});
     write('policy-note',note);
@@ -191,6 +204,8 @@
 
   function showGap() {
     const g = gap(Number(el('incumbents').value));
+    write('disjoint',g.m<3 ? words.needThree :
+       msg('othergap',{m:g.m,b:4*g.m+1,n:integer(1+2*g.pairs)}));
     write('m',g.m);
     write('v',pct(g.V));
     write('w',pct(g.W));
@@ -210,6 +225,47 @@
   }
   el('common').addEventListener('input',showOverlap);
 
+  const summary=Object.keys(policies).map(id=>{
+    const logs=Object.keys(names).map(key=>record(key,id).held);
+    const mean=f=>logs.reduce((s,v)=>s+f(v),0)/logs.length;
+    const z=v=>Math.max(v.H-.05,v.gap);
+    return {id,H:mean(v=>v.H),J:mean(v=>v.J),Z:mean(z),P:logs.filter(v=>z(v)<=2e-7).length};
+  });
+  function focusPolicy(id,key) {
+    if(key) el('dataset').value=key;
+    el('policy').value=id;
+    showReplay();
+    location.hash='benchmark';
+    el('policy').focus({preventScroll:true});
+  }
+  function showRanking() {
+    const field=el('metric').value, more=field==='P';
+    const rows=[...summary].sort((a,b)=>(more?-1:1)*(a[field]-b[field]));
+    const largest=more?8:Math.max(...rows.map(row=>row[field]));
+    const list=el('ranking');
+    list.replaceChildren();
+    for (const row of rows) {
+      const isLead=row.id==='joint'||row.id==='emp_joint';
+      const item=make('button',undefined,'ranking-item'+(isLead?' featured':''));
+      item.type='button';
+      const name=make('span',policyText(row.id)[0]);
+      const rail=make('span',undefined,'ranking-track'),bar=make('span');
+      rail.setAttribute('aria-hidden','true');
+      setWidth(bar,row[field]/largest);
+      rail.append(bar);
+      const value=field==='H'?pct(row.H):more?row.P+' / 8':decimal(row[field],field==='Z'?5:4);
+      item.append(name,rail,make('span',value,'metric-value'));
+      item.addEventListener('click',()=>focusPolicy(row.id));
+      list.append(item);
+    }
+    ['joint','emp_joint'].forEach((id,i)=>{
+      write('match-'+(i+1),policyText(id)[0]);
+      write('mean-'+(i+1),pct(summary.find(r=>r.id===id).H));
+    });
+    el('z-note').hidden=field!=='Z';
+  }
+  el('metric').addEventListener('change',showRanking);
+  el('hyd-jump').addEventListener('click',e=>{e.preventDefault();focusPolicy('joint','hyd3/3');});
   function setLanguage(code) {
     locale = ['fr','nl','vi'].includes(code) ? code : 'en';
     language.value = locale;
@@ -231,6 +287,7 @@
       option.textContent = title;
       table.get(option.value).button.textContent = title;
     }
+    showRanking();
     showOverlap();
     showScale(el('sizes').querySelector('input:checked').value);
     showReplay();

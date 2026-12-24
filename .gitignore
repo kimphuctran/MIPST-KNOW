@@ -25,3 +25,6 @@ node_modules/
 *.synctex.gz
 
 # Keep study/results/*.csv and lab-data.js under version control.
+
+# The self-contained replication bundle for the project page
+!/downloads/MIPST_COR_Replication.zip

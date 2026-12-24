@@ -23,6 +23,13 @@ def bundle(folder):
             run.update(local=int(row['variables']),full=row['full_variables'],
                        states=int(row['states']),width=int(row['treewidth']),
                        seconds=round(sum(float(row[a+'_s']) for a in ('build','solve','verify')),6))
+    for row in read(folder,'price_blocks'):
+        if row['case'].startswith('router-') and row['case'].endswith('-pairs'):
+            elapsed = round(float(row['median_total_s']),6)
+            run = scale[row['n']]
+            run.setdefault('forms',{})[row['variant']] = [int(row['variables']),elapsed]
+            if row['variant']=='both':
+                run.update(seconds=elapsed,compact=int(row['variables']))
     checks = read(folder,'pool_checks')
     gap = max(abs(float(r['gap'])) for r in checks)
     columns = ['H','union','H1','H2','H3','err','tests','J','gap','worst_fit']
@@ -39,7 +46,16 @@ def bundle(folder):
         dest['policies'][row['policy']] = [
             round(float(row[c]),12) if row[c] else None for c in columns
         ]
-    return dict(scale=scale,checks=len(checks),gap=gap,columns=columns,data=data)
+    for row in read(folder,'empirical_replay'):
+        dest = data[row['dataset']]['targets'][row['target']]['policies']
+        dest['emp_joint'] = [round(float(row[c]),12) for c in columns]
+    ties = {}
+    for stem in ('binary_ties','empirical_ties'):
+        for row in read(folder,stem):
+            tag=row['dataset']+'/'+row['target']
+            ties.setdefault(tag,{})[row['rule']]=[float(row['H_min']),float(row['H_max'])]
+    assert len(ties)==8 and all(len(r)==3 for r in ties.values())
+    return dict(ties=ties,scale=scale,checks=len(checks),gap=gap,columns=columns,data=data)
 
 
 if __name__ == '__main__':

@@ -48,7 +48,8 @@
         <h1 data-copy="title">Multi-Incumbent Protection in Sequential Testing</h1>
         <p data-copy="lead">A maintenance team needs one diagnostic procedure for several installations. How many correct diagnoses could it lose if pressure and vibration readings have never been recorded together?</p>
         <p class="project-name" data-copy="name">Multi-Incumbent Protection in Sequential Testing (MIPST) is the decision problem. KNOW is short for knowledge of how test results depend on one another when the policy is chosen. We call the software MIPST-KNOW.</p>
-        <div class="author"><a href="https://sites.google.com/view/kim-phuc-tran">Kim Phuc Tran</a> <span aria-hidden="true">·</span> GEMTEX, ENSAIT, Université de Lille</div>
+        <div class="author"><a href="https://sites.google.com/view/kim-phuc-tran">Kim Phuc Tran</a> <span aria-hidden="true">·</span> GEMTEX, ENSAIT, Université de Lille · IAD, Dong A University</div>
+        <div class="paper-links"><a data-copy="viewResults" href="#results">Compare outcomes</a><a href="downloads/MIPST_COR_Replication.zip" download data-copy="download">Download code and data · ZIP</a></div>
         <a id="discovery-jump" href="#research-direction">Scientific Knowledge Discovery with HCLM ↓</a>
       </div>
       <aside class="definition" aria-labelledby="sample-title">
@@ -71,6 +72,46 @@
         <p data-copy="error">A new error occurs when the replacement is wrong on a case an incumbent gets right. Divide by the total number of cases.</p>
         <p data-copy="harm">Compute one rate per incumbent. The largest of these rates is worst harm. A lower rate means stronger protection.</p>
       </aside>
+    <section id="results" aria-labelledby="outcomes-title">
+      <div class="intro">
+        <div><p class="eyebrow" data-copy="experiment">Eight evaluation environments</p>
+          <h2 id="outcomes-title" data-copy="resultTitle">Which policy protects the most correct decisions?</h2>
+          <p data-copy="resultIntro">Each policy faces six requirements. New errors must stay at or below 5% against each of three incumbents. Priced loss must also match or improve on each incumbent. Select a metric to compare the twelve policies.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="result-grid">
+          <div class="ranks">
+            <label for="metric" class="label" data-copy="ranking">Rank policies by</label>
+            <select id="metric">
+              <option data-copy="rankH" value="H">Mean worst harm</option>
+              <option data-copy="rankJ" value="J">Mean priced loss</option>
+              <option data-copy="rankZ" value="Z">Mean largest violation (Z)</option>
+              <option data-copy="rankP" value="P">Environments meeting all six requirements</option>
+            </select>
+            <div id="ranking" aria-live="polite"></div>
+            <p data-copy="explainZ" class="small" id="z-note" hidden>Z is the largest of the six signed violations on one log. A nonpositive value means all six requirements hold on that log.</p>
+          </div>
+          <aside class="readout">
+            <span class="eyebrow" data-copy="rankH">Mean worst harm</span>
+            <p class="bar-label" id="match-1"></p>
+            <div id="mean-1" class="big"></div>
+            <p class="bar-label" id="match-2"></p>
+            <div id="mean-2" class="big"></div>
+            <div class="rule"></div>
+            <p data-copy="takeaway">The robust and empirical joint policies use the same six requirements. At hydraulic setting 3, both have a worst new-error rate of 19.39% across all cycles. Minimising priced loss alone gives 2.05%.</p>
+            <a href="#benchmark" id="hyd-jump" data-copy="hydDetail">Inspect hydraulic setting 3</a>
+          </aside>
+        </div>
+        <p data-copy="resultNote" class="result-note">Each log has equal weight. The gas batches share a fitted policy and the hydraulic splits reuse cycles. These averages describe the eight logs. Select a policy to see its results on individual logs below.</p>
+        <details>
+          <summary data-copy="knit">Knitting records and sampling uncertainty</summary>
+          <div class="prose"><p data-copy="knitNote">On the July knitting records, the smallest worst violation changes from −0.01597 with exact pair frequencies to +0.02155 with simultaneous intervals. The exact-pair policy loses 3.46% of all cases in August and 5.90% on the subset of new lots.</p>
+            <a href="https://github.com/kimphuctran/MIPST-KNOW/blob/master/study/results/textile_check.csv" data-copy="downloadRows">View aggregate results ↗</a>
+          </div>
+        </details>
+      </div>
+    </section>
     <section id="scale" aria-labelledby="scale-title">
       <div class="intro">
         <div class="number" aria-hidden="true">01</div>
@@ -102,7 +143,7 @@
         </div>
         <div class="scale-tech">
           <div>
-            <div class="label" data-copy="local">Local LP variables</div><strong id="local"></strong>
+            <div class="label" data-copy="compactLP">LP after both reductions</div><strong id="local"></strong>
           </div>
           <div>
             <div class="label" data-copy="full">Full LP variables</div><strong id="full"></strong>
@@ -111,15 +152,22 @@
             <div class="label" data-copy="states">Accessible states</div><strong id="states"></strong>
           </div>
           <div>
-            <div class="label" data-copy="timing">Build + solve + verify</div><strong id="elapsed"></strong>
+            <div class="label" data-copy="timing">Median total time</div><strong id="elapsed"></strong>
           </div>
+        </div>
+        <div class="form-compare">
+          <table>
+            <caption data-copy="formTitle">Three exact formulations · five runs each</caption>
+            <thead><tr><th scope="col">LP</th><th scope="col" data-copy="ncol">Columns</th><th scope="col" data-copy="medtime">Median time</th></tr></thead>
+            <tbody id="exact-forms"></tbody>
+          </table>
         </div>
         <details>
           <summary data-copy="scaleDetail">What the joint decision and computation measure</summary>
           <div class="prose">
             <p data-copy="six">The <strong>joint decision</strong> asks whether one policy can keep each new-error rate at or below 4% while matching or lowering every incumbent’s priced loss. Loss equals error probability plus 0.015 per credit. The reported joint value is the minimum worst violation across all six requirements. Zero or less means feasible.</p>
             <p data-copy="paths">The first test costs one credit. Each follow-up hub costs two and unlocks local tests costing one each. Every legal path therefore uses at most three tests. The paired specification uses the three pairwise tables within each routing test, hub and local test triple. Later hubs in the synthetic generator are deliberately more informative.</p>
-            <p data-copy="structure">Computation figures refer to the six-requirement problem with pairwise data. Each local table carries an incumbent leaf, and neighbouring tables agree on shared coordinates. This yields an exact linear programme (LP) on this network of width two. Dense access or measurement patterns can still require exponential space. The full LP count is calculated from its dimensions. Times are from one recorded run.</p>
+            <p data-copy="structure">The graph has width two. Each reference path fits in a bag. For priced loss we can omit the leaf index. For harm we only need to track whether the incumbent is correct. The table shows five-run medians including assembly, solution and verification. Dense menus can still require exponential space.</p>
             <p id="checks"></p>
           </div>
         </details>
@@ -147,6 +195,7 @@
             <div><div class="label" data-copy="loss">Held-out priced loss</div><strong id="loss"></strong></div>
           </div>
           <p class="interpret" id="interpret"></p>
+          <p class="small" id="sensitivity" hidden></p>
           <div class="bench-grid">
             <div>
               <h3 data-copy="individualHarm">New errors by incumbent</h3>
@@ -207,6 +256,9 @@
             <p id="ratio-text"></p>
             <div class="rule"></div>
             <p id="bits"></p>
+            <div class="rule"></div>
+            <span class="eyebrow" data-copy="separate">Disjoint incumbent tests</span>
+            <p id="disjoint"></p>
           </div>
         </div>
         <details>
@@ -219,6 +271,11 @@
         </details>
       </div>
     </section>
+    <aside class="paper-card"><span class="eyebrow" data-copy="studyName">Research article</span>
+      <p>Protecting multiple incumbent procedures in sequential testing under dependence uncertainty</p>
+      <a href="downloads/MIPST_COR_Replication.zip" download data-copy="download">Download code and data · ZIP</a>
+      <a href="https://github.com/kimphuctran/MIPST-KNOW/tree/master/study/results" data-copy="downloadRows">View aggregate results ↗</a>
+    </aside>
     <div id="research-direction" role="region" aria-labelledby="discovery-heading"></div>
   </main>
   <footer>

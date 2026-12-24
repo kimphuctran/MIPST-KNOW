@@ -160,15 +160,23 @@ def histories(sizes, costs, budget, prereq, groups=None):
     return states,edges
 
 
-def variable_count(sizes, k, bags, refs, obs, states):
+def variable_count(sizes, k, bags, refs, obs, states, untagged=(), correctness=()):
     """Count LP columns before generating any leaf-indexed assignment table."""
-    cell_count=sum(prod(int(sizes[i]) for i in bag if leaf[i] < 0)
-                   for _,j,_ in obs for leaf,_,_ in refs[j] for bag in bags)
+    cell_count = 0
+    for d, (_, j, _) in enumerate(obs):
+        if d in correctness:
+            cell_count += 2*sum(prod(int(sizes[i]) for i in bag) for bag in bags)
+        elif d in untagged:
+            cell_count += sum(prod(int(sizes[i]) for i in bag) for bag in bags)
+        else:
+            cell_count += sum(prod(int(sizes[i]) for i in bag if leaf[i] < 0)
+                              for leaf, _, _ in refs[j] for bag in bags)
     return int(states)+len(obs)+int(k)*cell_count
 
 
 def solve(prior, sizes, costs, budget, prereq, refs, moments,
-          price=.01, tau=0., epsilon=None, groups=None, bag_limit=1000000, column_limit=None):
+          price=.01, tau=0., epsilon=None, groups=None, bag_limit=1000000, column_limit=None,
+          untag_prices=False, bit_harm=False):
     """Maximise the worst-law lower bound and recover a minimising policy.
 
     moments[scope] = (lower,upper) gives class-conditional bounds, sorted
@@ -177,6 +185,13 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
     be the posterior mode. A general leaf partition can also represent a
     fixed reference from a different workflow. If groups is a vector of group
     identifiers, the first acquisition commits the candidate to its group.
+    Set untag_prices=True to use plain bag marginals in every priced-loss
+    block whose reference leaf scopes fit in existing bags. This criterion
+    tests containment directly, independently of reference path legality.
+    Set bit_harm=True to index harm blocks by a binary correctness tag
+    instead of the leaf, provided all leaf scopes fit in existing bags
+    and the new table has strictly fewer raw columns. All other blocks
+    retain the original leaf-indexed representation.
     """
     tic = perf_counter()
     p = np.asarray(prior)
@@ -192,7 +207,38 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
     obs = obligations(refs,tau,epsilon)
     L = len(obs)
     assert L>0
-    predicted = variable_count(sizes,k,bags,refs,obs,len(S))
+    # For type 2, the comparator loss is additive across leaf events.
+    # A distinct bag may be used for each event. No scope is added to
+    # the graph. Use the original tagged formulation if a scope is absent.
+    untagged = {}
+    correctness = {}
+    if untag_prices or bit_harm:
+        raw = sum(prod(int(sizes[i]) for i in bag) for bag in bags)
+        for d,(kind,j,_) in enumerate(obs):
+            if kind=='gap' and not untag_prices:
+                continue
+            if kind=='harm':
+                if not bit_harm:
+                    continue
+                tagged = sum(prod(int(sizes[i]) for i in bag if leaf[i] < 0)
+                             for leaf, _, _ in refs[j] for bag in bags)
+                if tagged <= 2*raw:
+                    continue
+            placement = []
+            for x,_,_ in refs[j]:
+                scope = _known(x)
+                u = owner.get(scope)
+                if u is None:
+                    u = next((i for i,b in enumerate(bags) if set(scope)<=set(b)), None)
+                if u is None:
+                    break
+                placement.append((u,scope,_pick(x,scope)))
+            else:
+                if kind=='gap':
+                    untagged[d] = placement
+                else:
+                    correctness[d] = placement
+    predicted = variable_count(sizes,k,bags,refs,obs,len(S),untagged,correctness)
     if column_limit is not None and predicted > column_limit:
         raise ValueError(f'Predicted {predicted} LP columns exceed limit {column_limit}')
     # Cell record = (local assignment, leaf index, start of the k columns).
@@ -201,9 +247,16 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
     cells = {}
     col = L
     for d,(_,j,_) in enumerate(obs):
+        # A single unrestricted cylinder implements an untagged block.
+        if d in untagged or d in correctness:
+            # One unrestricted copy for prices, two copies for the
+            # binary harm tag. Incompatible values are fixed below.
+            index = [((-1,)*n, None, None)]*(2 if d in correctness else 1)
+        else:
+            index = refs[j]
         for u,bag in enumerate(bags):
             block = []
-            for b,(leaf,_,_) in enumerate(refs[j]):
+            for b,(leaf,_,_) in enumerate(index):
                 grid = [(leaf[i],) if leaf[i]>=0 else range(sizes[i]) for i in bag]
                 for x in product(*grid):
                     block.append((x,b,col))
@@ -211,6 +264,7 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
             cells[d,u] = block
     start,width = col,col+len(S)
     assert width == predicted
+    bounds = [(0,None)]*start+[(None,None)]*len(S)
     c = np.zeros(width)
     c[start] = -1
     eq = [[(d,1.) for d in range(L)]]
@@ -230,10 +284,29 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
         leaves = refs[j]
         for h in range(k):
             eq.append([(d,-p[h])] + [(g+h,1.) for _,_,g in cells[d,0]])
-        for _,b,g in cells[d,0]:
-            _,a,fee = leaves[b]
-            for h in range(k):
-                c[g+h] = tgt if kind=='harm' else (a!=h)+price*fee-tgt
+        if d in correctness:
+            # The unique leaf of a complete tuple identifies the true
+            # correctness bit in its assigned bag. The separator rows
+            # for each (class,bit) carry this bit through the whole tree.
+            for (u,scope,val),(_,a,_) in zip(correctness[d],leaves):
+                for bit,g in by_pattern(d,u,scope)[val]:
+                    for h in range(k):
+                        if bit!=int(h==a):
+                            bounds[g+h] = (0,0)
+            for _,_,g in cells[d,0]:
+                c[g:g+k] = tgt
+        elif d in untagged:
+            # The solver minimises the negative game objective. Sum
+            # (incumbent error + fee - saving) once per realised leaf.
+            for (u,scope,val),(_,a,fee) in zip(untagged[d],leaves):
+                for _,g in by_pattern(d,u,scope)[val]:
+                    for h in range(k):
+                        c[g+h] += (a!=h)+price*fee-tgt
+        else:
+            for _,b,g in cells[d,0]:
+                _,a,fee = leaves[b]
+                for h in range(k):
+                    c[g+h] = tgt if kind=='harm' else (a!=h)+price*fee-tgt
         for u,v,separator in links:
             left,right = by_pattern(d,u,separator),by_pattern(d,v,separator)
             # Runs over leaf-consistent assignments to the separator.
@@ -270,9 +343,12 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
         for d,(kind,j,_) in enumerate(obs):
             here = by_pattern(d,owner[scope],scope)[val]
             for b,g in here:
-                ref = refs[j][b][1]
+                if d in correctness and b==0:
+                    continue
+                labelled = kind=='harm' and d not in correctness
+                ref = refs[j][b][1] if labelled else None
                 for h in range(k):
-                    if kind=='harm' and ref!=h:
+                    if labelled and ref!=h:
                         continue
                     if kind=='gap':
                         cost_cells.append(g+h)
@@ -289,7 +365,7 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
     A,E = _mat(ub,width),_mat(eq,width)
     rhs = np.r_[1.,np.zeros(len(eq)-1)]
     build = perf_counter()-tic
-    sol = _lp(c,A,E,rhs,[(0,None)]*start+[(None,None)]*len(S))
+    sol = _lp(c,A,E,rhs,bounds)
     elapsed = perf_counter()-tic
     # Negative dual marginals on the Bellman rows are the primal flow,
     # conditional on a compatible tuple. Each purchase sends its whole flow
@@ -303,12 +379,30 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
         if a>=k:
             reach[edges[s][a-k]] += v
     policy = {state:flow[s]/flow[s].sum() for s,state in enumerate(S) if flow[s].sum()>1e-12}
-    # Independent separation: fix the returned policy and maximise over
-    # the scaled local masses again, without any Bellman variables.
-    sep_c = c[:start]+A[first:,:start].T@z
-    check = _lp(sep_c,A[:first,:start],E[:,:start],rhs,(0,None))
+    # Reconstruct the action flows of the normalised policy in topological
+    # order. A state below the numerical cutoff defaults to label zero.
+    # Each purchase sends its whole mass to every compatible child.
+    actual = np.zeros_like(flow)
+    entered = np.zeros(len(S))
+    entered[0] = 1.
+    for s,state in enumerate(S):
+        if state in policy:
+            actual[s] = entered[s]*policy[state]
+        else:
+            actual[s,0] = entered[s]
+        for i,children in edges[s].items():
+            entered[children] += actual[s,k+i]
+    fixed_flow = np.array([actual[s,a] for s,a in owners])
+    # Fix these flows and maximise over the scaled local masses again,
+    # including the bounds defining the binary tag, without Bellman rows.
+    sep_c = c[:start]+A[first:,:start].T@fixed_flow
+    check = _lp(sep_c,A[:first,:start],E[:,:start],rhs,bounds[:start] if correctness else (0,None))
     resid = max(abs(sol.fun-check.fun),np.max(abs(flow.sum(1)-reach)),
+                np.max(abs(fixed_flow-z)),
                 np.max(abs(E@sol.x-rhs)),np.max(A@sol.x),-sol.x[:start].min())
+    if correctness:
+        fixed = [i for i in range(start) if bounds[i][1]==0]
+        resid = max(resid,np.abs(sol.x[fixed]).max(),np.abs(check.x[fixed]).max())
     if resid>1e-7:
         raise ArithmeticError(resid)
     stats = dict(n=n,states=len(S),bags=len(bags),treewidth=max(map(len,bags))-1,
@@ -320,6 +414,11 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
                  purchased_panels=int(np.sum(flow[:,k:].max(0)>1e-9)),
                  mixed_states=int(sum(np.sum(x>1e-9)>1 for x in policy.values())))
     by_pattern.cache_clear()
+    if bit_harm:
+        stats['bit_harm'] = len(correctness)
+        stats['fixed_zeros'] = len(fixed) if correctness else 0
+    if untag_prices:
+        stats['untagged_prices'] = len(untagged)
     return dict(stats=stats,policy=policy,weights=sol.x[:L])
 
 

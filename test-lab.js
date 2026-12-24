@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 require('./lab-data.js');
+require('./lab-i18n.js');
 const {gap,record,policies,names} = require('./lab.js');
 const data = globalThis.MIPST_DATA;
 const close = (u,v) => assert.ok(Math.abs(u-v)<1e-8, u+' vs '+v);
@@ -33,7 +34,7 @@ for (const key of Object.keys(names)) {
     if (policy==='single'||policy==='pair') assert.ok(planning.worst_fit>=planning.H-1e-8);
   }
 }
-console.log('Passed four test menus, eight evaluation samples, eleven policies and fifteen information ratios.');
+console.log('Passed four test menus, eight evaluation samples, twelve policies and fifteen information ratios.');
 
 require('./lab-i18n.js');
 const markup = require('node:fs').readFileSync(__dirname+'/index.html','utf8');
@@ -45,3 +46,19 @@ for (const language of ['fr','nl','vi']) {
 }
 assert.ok(markup.indexOf('Multi-Incumbent Protection in Sequential Testing')<markup.indexOf('MIPST-KNOW'));
 console.log('Verified the project name and the labels for all four languages.');
+
+assert.equal(Object.keys(policies).length,12);
+assert.equal(data.scale[60].compact,4685);
+assert.equal(data.scale[60].forms.tagged[0],9741);
+for(const [id,H,N] of [['joint',.080696,3],['emp_joint',.095351,2],['R1',.112433,4]]) {
+  const values=Object.keys(names).map(key=>record(key,id).held);
+  assert.ok(Math.abs(values.reduce((sum,t)=>sum+t.H,0)/8-H)<1e-6);
+  assert.equal(values.filter(t=>Math.max(t.H-.05,t.gap)<=2e-7).length,N);
+}
+for (const [key,sets] of Object.entries(data.ties)) {
+  for (const [id,[lo,hi]] of Object.entries(sets)) {
+    const val=record(key,id).held.H;
+    assert.ok(lo<=val+2e-7 && val<=hi+2e-7);
+  }
+}
+console.log('Verified the matched objective, reduced LP and near-optimal ranges.');

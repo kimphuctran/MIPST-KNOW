@@ -1,14 +1,16 @@
-# Multi-Incumbent Protection in Sequential Testing
+# Protecting multiple incumbent procedures in sequential testing under dependence uncertainty
 
-**English** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
+English · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
 
-Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille
+Kim Phuc Tran  
+GEMTEX, ENSAIT, Université de Lille, France  
+International Research Institute for Artificial Intelligence and Data Science (IAD), Dong A University, Da Nang, Vietnam
 
 A maintenance team needs one diagnostic procedure for several installations. How many correct diagnoses could it lose if pressure and vibration readings have never been recorded together?
 
-Multi-Incumbent Protection in Sequential Testing (MIPST) is the decision problem. KNOW is short for knowledge of how test results depend on one another when the policy is chosen. We call the software MIPST-KNOW.
+We call the decision problem Multi-Incumbent Protection in Sequential Testing (MIPST). KNOW is short for knowledge of how test results depend on one another when a policy is chosen. The software is called MIPST-KNOW.
 
-[Interactive lab](https://kimphuctran.github.io/MIPST-KNOW/) · [Code](https://github.com/kimphuctran/MIPST-KNOW) · [Aggregate results](study/results/)
+[Interactive lab](https://kimphuctran.github.io/MIPST-KNOW/) · [Study results](https://kimphuctran.github.io/MIPST-KNOW/?lang=en#results) · [Replication guide](REPLICATION.md) · [Replication ZIP](downloads/MIPST_COR_Replication.zip)
 
 ## What does the planner know?
 
@@ -18,9 +20,66 @@ A maintenance service must replace several procedures with one policy that stays
 
 For each incumbent, harm is the fraction of all cases where that incumbent was correct and the replacement is wrong. Worst harm takes the maximum of these rates. Union harm counts a replacement error once if at least one incumbent was correct. Priced loss adds the cost of information to the classification error rate.
 
-With m incumbents, choosing the policy before learning the joint distribution can multiply the smallest worst-case harm by as much as m. A family of binary tests attains this bound. The solver keeps a separate table index for each terminal leaf of an incumbent, so its path need not enlarge the graph used to compute the policy.
+With *m* incumbents, [choosing a policy before learning the joint law](https://kimphuctran.github.io/MIPST-KNOW/?lang=en#gap) can multiply the smallest attainable worst harm by *m*. The bound is attained with three classes, exact binary marginals and [disjoint incumbent test sets](study/results/disjoint_rows.csv), even as the affordable fraction of tests tends to zero. A [two-purchase example](study/results/grouped_parity.csv) gives a ratio of 7/6 when every permitted pair has been measured.
 
-The three experiments compare individual and paired observations, replay policies under different operating conditions and vary the number of incumbents to show the information bound.
+## Explore the experiments
+
+On the [60-test network](https://kimphuctran.github.io/MIPST-KNOW/?lang=en#scale), measuring pairs reduces minimum worst harm from 8.73% to 2.72%. For the six constraints with pairs, [two exact reductions](study/results/price_blocks.csv) cut the linear programme from 9,741 to 4,685 columns. Median total time over five runs fell from 1.632 to 0.355 seconds. Fewer columns can still mean more nonzero coefficients, as the ten-class case shows.
+
+For the [policy comparison](https://kimphuctran.github.io/MIPST-KNOW/?lang=en#benchmark), three incumbents each impose two requirements. Harm must stay within 5% and priced loss must not exceed the incumbent’s. With at most two tests in one group, [robust planning and empirical planning](study/results/paired_design.csv) use the same six requirements. Mean worst harm over eight held-out logs was 8.07% with robust planning and 9.54% with the empirical joint law. The policies met all six requirements on three and two logs respectively. The gas batches share a fit and the hydraulic rotations reuse records.
+
+Minimising priced loss alone gave 20.34% mean worst harm. The robust policy lost fewer correct decisions on seven logs. Five of those differences persisted across [all policies within 10⁻⁸ of their planning optimum](study/TIES.md). The raw-feature benchmark had the lowest mean priced loss.
+
+[Transfer diagnostics](study/results/coverage.csv) show a reversal on hydraulic setting 3. The combined policy loses 19.39% of all cases against its worst reference, compared with 2.05% for loss minimisation. Changing class shares alone cannot explain this reversal. On the [gas planning split](study/results/gas_threshold.csv), protecting priced loss as well as correct decisions raises the estimated minimum tolerance from 4.57% to 5.76%. Run `python reproduce.py --all` to regenerate both analyses.
+
+For [ordered access to knitting records](study/results/textile_check.csv), the July design met all six requirements with exact pair tables. Allowing for sampling uncertainty through simultaneous intervals changed that verdict. At the 5% tolerance the exact-pair policy had worst harm of 3.46% across all August records and 5.90% on the subset of previously unseen lots.
+
+The lab compares 12 policies. The [replication archive](downloads/MIPST_COR_Replication.zip) contains 28 study tables, including the comparison of the two joint objectives. For the website, [a separate script](study/empirical_replay.py) adds [per-incumbent results for the empirical joint rule](study/results/empirical_replay.csv) to the 11 policies in the original benchmark.
+
+The lab also runs offline. Open `index.html` in an extracted copy of this repository. The browser reads the bundled aggregates and evaluates the formulas locally.
+
+## Reproduce
+
+Run from the repository root with Python 3.12 and, for the browser checks, Node.js 24. Keep Python assertions enabled.
+
+```sh
+python -m pip install -r requirements.txt
+python reproduce.py
+node test-lab.js
+```
+
+The default checks use the stored results offline. The [replication guide](REPLICATION.md) maps the archive’s CSV files to the scripts that produce them.
+
+| Command | Scope |
+|---|---|
+| `python reproduce.py --synthetic` | Recompute the analytical examples, finite games, local-table comparisons and scale study. |
+| `python reproduce.py --stress` | Check 24 small instances under all four combinations of the two reductions. |
+| `python reproduce.py --plots` | Regenerate both figures from the stored tables. |
+| `python reproduce.py --all` | Rebuild the study tables from the inputs, verify the results and regenerate the figures. |
+| `python build_web.py` | Refresh the lab from the current tables without refitting. |
+
+Full runs overwrite generated results. To reuse existing UCI archives, place the unmodified files in `inputs/` as `gas.zip` and `hyd.zip`, or supply `--inputs /path/to/folder` with `--all`. Missing archives are downloaded. [Preparation](study/prepare.py) verifies both SHA-256 digests. Computation times vary by machine, and solvers can select different policies at ties.
+
+## Methods and diagnostics
+
+The [solver](study/pool.py) indexes local probability tables by incumbent leaves. When every leaf path of an incumbent fits in a bag of the tree decomposition, the priced comparison needs no leaf index. For harm, a single bit recording incumbent correctness suffices. The [implementation](study/COMPACT.md) keeps the smaller representation for harm. Dense graphs can still require exponential space.
+
+- [Small-instance checks](study/results/pool_checks.csv) compare the local solution with a separate full-outcome policy LP. [Scale results](study/results/pool_scale.csv) include treewidth, dimensions, timings and residuals after re-optimising against the recovered policy.
+- [Binary witnesses](study/results/exact_binary.csv) distinguish constructive and analytical bounds. At positive marginal widths the reported bounds need not coincide.
+- [Replay results](study/results/benchmark.csv) report worst harm (`H`), its three components, union harm, error, expected purchases and priced loss (`J`). A negative `gap` favours the candidate over the lowest incumbent loss. For robust policies, `worst_fit` is the optimisation value over the planning uncertainty set. For the joint objective, values at or below zero mean all fitted requirements are feasible.
+
+Planning constraints apply to the specified set of distributions. They do not certify performance on future records. For example, the joint policy on gas sensors has planning harm of 3.45% and held-out harm of 5.92% on batch 10.
+
+## Data
+
+| Source | Panels and evaluation |
+|---|---|
+| [UCI Gas Sensor Array Drift](https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset) | 16 sensors. Batches 1–6 train the models, batch 7 supplies planning frequencies, and batches 8–10 are replayed separately. |
+| [UCI Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) | 14 sensor channels. The target is internal pump leakage. Cooler settings 3, 20 and 100 rotate through training, planning and evaluation. |
+| [Digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) and [Wine](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html) from scikit-learn | 16 image patches and 13 chemical features, respectively. Stratified splits allocate approximately 50%, 25% and 25% to training, planning and evaluation. |
+| [Knitting-dataset](https://doi.org/10.17632/vs2vjzkw5h.1) · [TEX-KNOW](study/textile_data/README.md) | Four panels, 81 response tuples. July provides 3,868 planning records. The 4,300 August records include 1,168 from previously unseen lots. |
+
+See [the benchmark implementation](study/benchmark.py) for exact splits, seeds, incumbent selection and baseline definitions. The repository distributes aggregate results. The source datasets retain their original terms.
 
 ## Scientific Knowledge Discovery with HCLM
 
@@ -43,53 +102,3 @@ This lab studies the planning problem behind that research programme. A policy p
 The strongest opportunities arise where tests compete for scarce time or material. In predictive maintenance, choose a pressure or vibration check to distinguish pump leakage from a change in operating conditions. In environmental monitoring, prioritise a reference sample that could distinguish sensor drift from a real change in water quality. Both uses need prospective trials and measured costs.
 
 [HCLM paper](https://arxiv.org/abs/2605.22940) · [Interpretable models and black boxes](https://arxiv.org/abs/1811.10154) · [Research programme](https://sites.google.com/view/kim-phuc-tran)
-
-[Transfer diagnostics](study/results/coverage.csv) show a reversal on hydraulic setting 3. The combined policy loses 19.39% of all cases against its worst reference, compared with 2.05% for loss minimisation. Changing class shares alone cannot explain this reversal. On the [gas planning split](study/results/gas_threshold.csv), protecting priced loss as well as correct decisions raises the estimated minimum tolerance from 4.57% to 5.76%. Run `python reproduce.py --all` to regenerate both analyses.
-
-## Explore the experiments
-
-- [Computational scale](https://kimphuctran.github.io/MIPST-KNOW/#scale) compares individual and paired information on synthetic networks with 15 to 60 binary tests. In the 60-test design, paired information reduces minimum worst harm from 8.73% to 2.72%. The six-constraint programme uses 9,741 variables. Its efficiency depends on the network structure.
-- [Policy replay](https://kimphuctran.github.io/MIPST-KNOW/#benchmark) compares eleven policies on eight held-out samples. Each policy may acquire at most two panels within one group. Prices, grouping and the 5% joint tolerance are experimental choices. The raw-feature baseline receives richer measurements than the one-bit policies.
-- [Information gap](https://kimphuctran.github.io/MIPST-KNOW/#gap) illustrates how much protection can change when the designer learns the dependence law before choosing a policy. In the binary construction with exact marginals, the ratio of worst-case rates equals the number of incumbents. The test menu and budget grow with that number.
-
-The lab also runs offline. Open `index.html` in an extracted copy of this repository. The browser reads the bundled aggregates and evaluates the formulas locally.
-
-## Reproduce
-
-Run from the repository root with Python 3.12 and, for the browser checks, Node.js 24. Keep Python assertions enabled.
-
-```sh
-python -m pip install -r requirements.txt
-python reproduce.py
-node test-lab.js
-```
-
-The default checks use the shipped tables. They cover 42 binary construction settings, 72 independent LP comparisons, 16 structured runs and 154 application rows including planning splits.
-
-| Command | Scope |
-|---|---|
-| `python reproduce.py --synthetic` | Recompute the analytical examples, finite games, local-table comparisons and scale study. |
-| `python reproduce.py --all` | Also prepare the two UCI archives, fit and replay the policies, regenerate the comparison plot and rebuild the lab data. |
-| `python build_web.py` | Refresh `lab-data.js` from the current CSVs without refitting. |
-
-Full runs overwrite generated results. To reuse existing UCI archives, place the unmodified files in `inputs/` as `gas.zip` and `hyd.zip`, or supply `--inputs /path/to/folder` with `--all`. Missing archives are downloaded. [Preparation](study/prepare.py) verifies both SHA-256 digests. Computation times vary by machine, and solvers can select different policies at ties.
-
-## Methods and diagnostics
-
-[The local solver](study/pool.py) represents the adversary's joint law with tables over overlapping test sets, tagged by the incumbent's terminal leaf. Matching distributions on shared coordinates allow these tables to be combined into a global law. The candidate can use any legal decision tree, including randomised choices. The formulation is exact for the specified constraints. A dense pattern of accessible tests or measured pairs can still require exponential space.
-
-- [Small-instance checks](study/results/pool_checks.csv) compare the local solution with a separate full-outcome policy LP. [Scale results](study/results/pool_scale.csv) include treewidth, dimensions, timings and residuals after re-optimising against the recovered policy.
-- [Binary witnesses](study/results/exact_binary.csv) distinguish constructive and analytical bounds. At positive marginal widths the reported bounds need not coincide.
-- [Replay results](study/results/benchmark.csv) report worst harm (`H`), its three components, union harm, error, expected purchases and priced loss (`J`). A negative `gap` favours the candidate over the lowest incumbent loss. For robust policies, `worst_fit` is the optimisation value over the planning uncertainty set. For the joint objective, values at or below zero mean all fitted requirements are feasible.
-
-Planning constraints apply to the specified set of distributions. They do not certify performance on future records. For example, the joint policy on gas sensors has planning harm of 3.45% and held-out harm of 5.92% on batch 10.
-
-## Data
-
-| Source | Panels and evaluation |
-|---|---|
-| [UCI Gas Sensor Array Drift](https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset) | 16 sensors. Batches 1–6 train the models, batch 7 supplies planning frequencies, and batches 8–10 are replayed separately. |
-| [UCI Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) | 14 sensor channels. The target is internal pump leakage. Cooler settings 3, 20 and 100 rotate through training, planning and evaluation. |
-| [Digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) and [Wine](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html) from scikit-learn | 16 image patches and 13 chemical features, respectively. Stratified splits allocate approximately 50%, 25% and 25% to training, planning and evaluation. |
-
-See [the benchmark implementation](study/benchmark.py) for exact splits, seeds, incumbent selection and baseline definitions. The repository distributes aggregate results. The source datasets retain their original terms.

@@ -1,14 +1,18 @@
 # Juiste diagnoses van meerdere bestaande procedures behouden bij sequentieel testen
 
-[English](README.md) · [Français](README.fr.md) · **Nederlands** · [Tiếng Việt](README.vi.md)
+[English](README.md) · [Français](README.fr.md) · Nederlands · [Tiếng Việt](README.vi.md)
 
-Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille
+*Protecting multiple incumbent procedures in sequential testing under dependence uncertainty*
+
+Kim Phuc Tran  
+GEMTEX, ENSAIT, Université de Lille, France  
+International Research Institute for Artificial Intelligence and Data Science (IAD), Dong A University, Da Nang, Vietnam
 
 Een onderhoudsteam wil op verschillende locaties dezelfde diagnoseprocedure gebruiken. Hoeveel juiste diagnoses kunnen verloren gaan als druk en trillingen nooit samen zijn gemeten?
 
-MIPST staat voor Multi-Incumbent Protection in Sequential Testing. KNOW is een verkorting van knowledge en verwijst naar wat bij de keuze van de strategie bekend is over de samenhang tussen testuitslagen. De software heet MIPST-KNOW.
+Het beslisprobleem heet Multi-Incumbent Protection in Sequential Testing (MIPST). KNOW is een verkorting van knowledge en verwijst naar wat bij de keuze van de strategie bekend is over de samenhang tussen testuitslagen. De software heet MIPST-KNOW.
 
-[Interactief lab](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl) · [Broncode](https://github.com/kimphuctran/MIPST-KNOW) · [Geaggregeerde resultaten](study/results/)
+[Interactief lab](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl) · [Resultaten](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl#results) · [Reproductiehandleiding](REPLICATION.md) · [Reproductiepakket](downloads/MIPST_COR_Replication.zip)
 
 ## Wat is bekend bij de keuze van de strategie?
 
@@ -18,9 +22,66 @@ Een onderhoudsdienst moet meerdere procedures vervangen door één strategie die
 
 Voor elke bestaande procedure berekenen we het aandeel nieuwe fouten. We tellen de gevallen waarin die procedure het juiste antwoord gaf en de vervangende strategie een fout maakt, en delen die telling door het totale aantal gevallen. Het hoogste aandeel nieuwe fouten is het maximum van deze percentages. Voor het gezamenlijke aandeel nieuwe fouten tellen we een fout van de vervangende strategie één keer mee als minstens één bestaande procedure het juiste antwoord gaf. Het verlies inclusief kosten is de som van het classificatiefoutpercentage en de kosten van de ingewonnen informatie, uitgedrukt op dezelfde schaal.
 
-Bij m bestaande procedures kan het minimaal haalbare maximale aandeel nieuwe fouten m keer zo groot zijn als de strategie moet worden gekozen voordat de gezamenlijke verdeling bekend is. Een familie van binaire tests bereikt die grens. De oplosser gebruikt elk eindblad van een bestaande procedure als index voor lokale tabellen. Zo hoeven de paden van de procedure de graaf niet te vergroten.
+Bij *m* bestaande procedures kan het minimaal haalbare maximale aandeel nieuwe fouten *m* keer zo groot zijn als de [strategie moet worden gekozen voordat de gezamenlijke verdeling bekend is](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl#gap). Die grens wordt bereikt met drie klassen, exacte marginale kansen voor binaire tests en [disjuncte testverzamelingen](study/results/disjoint_rows.csv). Het deel van de tests dat binnen het budget past, kan daarbij naar nul gaan. In een [voorbeeld met twee aankopen](study/results/grouped_parity.csv) is de verhouding 7/6, ook al is elk toegestaan paar gemeten.
 
-De drie experimenten vergelijken afzonderlijke en gepaarde waarnemingen, toetsen de strategieën onder andere bedrijfsomstandigheden en tonen de grens voor verschillende aantallen procedures.
+## Verken de experimenten
+
+Op het [netwerk met 60 tests](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl#scale) daalt het kleinst haalbare maximale aandeel nieuwe fouten van 8,73% naar 2,72% dankzij informatie over testparen. Voor het lineaire programma met zes voorwaarden en gepaarde gegevens daalt het aantal kolommen door [twee exacte reducties](study/results/price_blocks.csv) van 9.741 naar 4.685. De mediane totale rekentijd over vijf uitvoeringen daalt van 1,632 naar 0,355 seconde. In het geval met tien klassen vermindert de tweede reductie het aantal kolommen, maar stijgt het aantal coëfficiënten dat van nul verschilt.
+
+Bij de [evaluatie](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl#benchmark) stelt elk van drie referentieprocedures twee voorwaarden. Het aandeel nieuwe fouten mag hoogstens 5% bedragen en het verlies inclusief kosten mag niet toenemen. Elke strategie mag binnen één groep maximaal twee tests opvragen. De [twee planningsmethoden](study/results/paired_design.csv) gebruiken dezelfde zes voorwaarden. Over acht evaluatiesteekproeven bedraagt het gemiddelde van de maximale aandelen nieuwe fouten 8,07% bij robuuste planning en 9,54% bij planning met de empirische gezamenlijke verdeling. Aan alle zes voorwaarden is voldaan in respectievelijk drie en twee steekproeven. De gasbatches delen één strategie en de hydraulische rotaties hergebruiken waarnemingen.
+
+Wie alleen het verlies inclusief kosten minimaliseert, komt gemiddeld uit op 20,34% voor het maximale aandeel nieuwe fouten. De robuuste strategie verliest in zeven steekproeven minder juiste diagnoses. Vijf van die verschillen blijven bestaan voor [alle oplossingen binnen 10⁻⁸ van hun planningsoptimum](study/TIES.md). De methode met ruwe meetgegevens heeft het laagste gemiddelde verlies inclusief kosten.
+
+De [analyse van de overdraagbaarheid](study/results/coverage.csv) laat bij koelerinstelling 3 een omkering zien. Het hoogste aandeel nieuwe fouten bedraagt bij de gecombineerde strategie 19,39% van alle gevallen, tegenover 2,05% bij minimalisatie van het verlies. Een verandering in de klassenverhoudingen alleen verklaart deze omkering niet. Bij de [planningsgegevens van de gassensoren](study/results/gas_threshold.csv) stijgt de geschatte minimale tolerantie van 4,57% naar 5,76% als we zowel het verlies inclusief kosten als de juiste beslissingen beschermen. Voer `python reproduce.py --all` uit om beide analyses te herhalen.
+
+Bij de [toegangsregels voor breigegevens](study/results/textile_check.csv) zijn de zes voorwaarden in juli haalbaar met exacte frequenties van testparen. Met simultane intervallen voor steekproefonzekerheid zijn de voorwaarden niet langer haalbaar. Bij een tolerantie van 5% geeft de strategie op basis van exacte paren in augustus een maximaal aandeel nieuwe fouten van 3,46%. Voor de deelverzameling van nieuwe partijen is dit 5,90%.
+
+Het lab vergelijkt 12 strategieën. Het [reproductiepakket](downloads/MIPST_COR_Replication.zip) bevat de 28 tabellen van het onderzoek, waaronder de vergelijking van de twee planningsmethoden. Voor de website vult [een apart script](study/empirical_replay.py) de 11 oorspronkelijke strategieën aan met de [resultaten per referentieprocedure voor de strategie op basis van de empirische gezamenlijke verdeling](study/results/empirical_replay.csv).
+
+Het lab werkt ook offline. Pak de bestanden van deze repository uit en open `index.html`. De browser leest de meegeleverde geaggregeerde gegevens en berekent de formules lokaal.
+
+## Resultaten reproduceren
+
+Voer de opdrachten uit in de hoofdmap van de repository met Python 3.12 en voor de browsercontroles met Node.js 24. Laat de asserties in Python ingeschakeld.
+
+```sh
+python -m pip install -r requirements.txt
+python reproduce.py
+node test-lab.js
+```
+
+De standaardcontroles werken offline met de meegeleverde resultaten. De [reproductiehandleiding](REPLICATION.md) koppelt de 28 CSV-bestanden aan de bijbehorende scripts.
+
+| Opdracht | Berekeningen |
+|---|---|
+| `python reproduce.py --synthetic` | Herberekent de analytische voorbeelden, eindige spelen, vergelijkingen met lokale tabellen en de schaalbaarheidsanalyse. |
+| `python reproduce.py --stress` | Controleer 24 kleine problemen met alle vier combinaties van de twee reducties. |
+| `python reproduce.py --plots` | Maak beide figuren opnieuw vanuit de meegeleverde tabellen. |
+| `python reproduce.py --all` | Bereken de tabellen van het onderzoek opnieuw, controleer de resultaten en maak de figuren. |
+| `python build_web.py` | Vernieuw het lab met de huidige tabellen zonder de strategieën opnieuw te schatten. |
+
+Een volledige uitvoering overschrijft eerder gegenereerde resultaten. Om bestaande UCI-archieven te hergebruiken, plaatst u de ongewijzigde bestanden onder de namen `gas.zip` en `hyd.zip` in `inputs/`. U kunt ook `--inputs /path/to/folder` opgeven naast `--all`. Ontbrekende archieven worden gedownload. Het [voorbereidingsscript](study/prepare.py) controleert beide SHA-256-controlesommen. De rekentijd verschilt per computer. Bij gelijke waarden kunnen optimalisatieprogramma’s verschillende strategieën kiezen.
+
+## Methoden en diagnostiek
+
+De [oplosser](study/pool.py) gebruikt de bladeren van een bestaande beslisboom als index voor lokale kansverdelingen. Als de tests op elk pad naar een blad samen in een zak van de boomdecompositie passen, kan die index vervallen bij de vergelijking van het verlies inclusief kosten. Voor de nieuwe fouten volstaat één bit dat aangeeft of de bestaande procedure gelijk had. De [implementatie](study/COMPACT.md) kiest daarvoor de kleinste representatie. Een dichte graaf kan nog steeds exponentieel veel geheugen vereisen.
+
+- [Controles op kleine problemen](study/results/pool_checks.csv) vergelijken de lokale oplossing met een afzonderlijk lineair programma dat alle mogelijke uitkomsten voor de strategie meeneemt. De [schaalbaarheidsresultaten](study/results/pool_scale.csv) vermelden de boombreedte, dimensies, rekentijden en residuen na heroptimalisatie tegen de gevonden strategie.
+- [Binaire voorbeelden](study/results/exact_binary.csv) onderscheiden grenzen die via een expliciete constructie zijn verkregen van analytische grenzen. Bij een positieve breedte van de intervallen voor de marginale kansen vallen die grenzen niet noodzakelijk samen.
+- De [evaluatieresultaten](study/results/benchmark.csv) vermelden het hoogste aandeel nieuwe fouten (`H`), de drie afzonderlijke aandelen, het gezamenlijke aandeel nieuwe fouten, het foutpercentage, het verwachte aantal opgevraagde panelen en het verlies inclusief kosten (`J`). Een negatieve `gap` betekent dat de kandidaatstrategie een lager verlies heeft dan de beste bestaande procedure. Voor robuuste strategieën is `worst_fit` de optimale waarde over de verzameling mogelijke planningsverdelingen. Bij de gecombineerde doelstelling betekent een waarde van nul of lager dat aan alle eisen in het geschatte model kan worden voldaan.
+
+De planningseisen gelden voor de gespecificeerde verzameling verdelingen. Ze geven geen garantie voor toekomstige gegevens. Zo bedraagt het hoogste aandeel nieuwe fouten van de gecombineerde strategie bij de gassensoren 3,45% in de planning en 5,92% op de apart gehouden batch 10.
+
+## Gegevens
+
+| Bron | Meetpanelen en evaluatie |
+|---|---|
+| [UCI Gas Sensor Array Drift](https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset) | 16 sensoren. We trainen de modellen op batches 1–6, schatten de planningsfrequenties op batch 7 en evalueren batches 8–10 afzonderlijk. |
+| [UCI Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) | 14 sensorkanalen. We voorspellen interne pomplekkage. De koelerinstellingen 3, 20 en 100 worden afwisselend gebruikt voor training, planning en evaluatie. |
+| [Digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) en [Wine](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html) uit scikit-learn | Respectievelijk 16 beelduitsneden en 13 chemische kenmerken. Een gestratificeerde verdeling wijst ongeveer 50%, 25% en 25% toe aan training, planning en evaluatie. |
+| [Knitting-dataset](https://doi.org/10.17632/vs2vjzkw5h.1) · [TEX-KNOW](study/textile_data/README.md) | Vier panelen en 81 combinaties van uitkomsten. De planning gebruikt 3.868 waarnemingen uit juli. De 4.300 waarnemingen uit augustus omvatten 1.168 waarnemingen van nieuwe partijen. |
+
+Zie de [benchmarkcode](study/benchmark.py) voor de precieze opdeling, de startwaarden voor de toevalsgenerator, de selectie van bestaande procedures en de definities van de referentiestrategieën. Deze repository bevat geaggregeerde resultaten. Voor de brongegevens blijven de oorspronkelijke gebruiksvoorwaarden gelden.
 
 ## Wetenschappelijke kennis ontdekken met HCLM
 
@@ -43,53 +104,3 @@ Dit lab onderzoekt het planningsvraagstuk achter het onderzoeksprogramma. Een st
 De grootste mogelijkheden zie ik waar verschillende tests om schaarse tijd of schaars materiaal concurreren. Bij voorspellend onderhoud kan een druk- of trillingsmeting helpen om pomplekkage te onderscheiden van een verandering in de bedrijfsomstandigheden. Bij milieumonitoring kan een gericht gekozen referentiemonster uitwijzen of een sensor afdrijft of de waterkwaliteit werkelijk verandert. Voor beide toepassingen zijn prospectieve proeven en metingen van de werkelijke kosten nodig.
 
 [Artikel over HCLM](https://arxiv.org/abs/2605.22940) · [Interpreteerbare modellen en black boxes](https://arxiv.org/abs/1811.10154) · [Onderzoeksprogramma](https://sites.google.com/view/kim-phuc-tran)
-
-De [analyse van de overdraagbaarheid](study/results/coverage.csv) laat bij koelerinstelling 3 een omkering zien. Het hoogste aandeel nieuwe fouten bedraagt bij de gecombineerde strategie 19,39% van alle gevallen, tegenover 2,05% bij minimalisatie van het verlies. Een verandering in de klassenverhoudingen alleen verklaart deze omkering niet. Bij de [planningsgegevens van de gassensoren](study/results/gas_threshold.csv) stijgt de geschatte minimale tolerantie van 4,57% naar 5,76% als we zowel het verlies inclusief kosten als de juiste beslissingen beschermen. Voer `python reproduce.py --all` uit om beide analyses te herhalen.
-
-## Verken de experimenten
-
-- [Schaalbaarheid](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl#scale) vergelijkt informatie over afzonderlijke tests en testparen op synthetische netwerken met 15 tot 60 binaire tests. Bij 60 tests daalt het kleinst haalbare maximum van de aandelen nieuwe fouten van 8,73% naar 2,72% dankzij informatie over testparen. Het programma met zes beperkingen gebruikt 9.741 variabelen. De rekenefficiëntie hangt af van de netwerkstructuur.
-- [Strategieën opnieuw toepassen](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl#benchmark) vergelijkt elf strategieën op acht afzonderlijk gehouden evaluatiesteekproeven. Elke strategie mag binnen één groep maximaal twee meetpanelen opvragen. De prijzen, de groepsindeling en de gezamenlijke tolerantie van 5% zijn experimentele keuzes. De referentiestrategie met ruwe kenmerken krijgt rijkere meetgegevens dan de strategieën die per meting één bit ontvangen.
-- [Informatiekloof](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl#gap) laat zien hoeveel de bescherming kan veranderen als de ontwerper de afhankelijkheidsstructuur al kent bij de keuze van de strategie. In het binaire voorbeeld met exacte marginale kansen is de verhouding tussen de twee foutpercentages in het ongunstigste geval gelijk aan het aantal bestaande procedures. Het aantal beschikbare tests en het budget groeien mee met dat aantal.
-
-Het lab werkt ook offline. Pak de bestanden van deze repository uit en open `index.html`. De browser leest de meegeleverde geaggregeerde gegevens en berekent de formules lokaal.
-
-## Resultaten reproduceren
-
-Voer de opdrachten uit in de hoofdmap van de repository met Python 3.12 en voor de browsercontroles met Node.js 24. Laat de asserties in Python ingeschakeld.
-
-```sh
-python -m pip install -r requirements.txt
-python reproduce.py
-node test-lab.js
-```
-
-De standaardcontroles gebruiken de meegeleverde tabellen. Ze omvatten 42 configuraties van het binaire voorbeeld, 72 onafhankelijke vergelijkingen met lineaire programma’s (LP’s), 16 berekeningen op gestructureerde netwerken en 154 rijen met toepassingsresultaten, inclusief de planningsgegevens.
-
-| Opdracht | Berekeningen |
-|---|---|
-| `python reproduce.py --synthetic` | Herberekent de analytische voorbeelden, eindige spelen, vergelijkingen met lokale tabellen en de schaalbaarheidsanalyse. |
-| `python reproduce.py --all` | Verwerkt ook de twee UCI-archieven, schat de strategieën en past ze opnieuw toe, maakt de vergelijkingsgrafiek opnieuw en vernieuwt de gegevens voor het lab. |
-| `python build_web.py` | Werkt `lab-data.js` bij met de huidige CSV-bestanden zonder de strategieën opnieuw te schatten. |
-
-Een volledige uitvoering overschrijft eerder gegenereerde resultaten. Om bestaande UCI-archieven te hergebruiken, plaatst u de ongewijzigde bestanden onder de namen `gas.zip` en `hyd.zip` in `inputs/`. U kunt ook `--inputs /path/to/folder` opgeven naast `--all`. Ontbrekende archieven worden gedownload. Het [voorbereidingsscript](study/prepare.py) controleert beide SHA-256-controlesommen. De rekentijd verschilt per computer. Bij gelijke waarden kunnen optimalisatieprogramma’s verschillende strategieën kiezen.
-
-## Methoden en diagnostiek
-
-Het [lokale optimalisatieprogramma](study/pool.py) beschrijft de gezamenlijke verdeling van de tegenspeler met tabellen voor overlappende verzamelingen tests. Elke tabel vermeldt het eindblad van de beslisboom van de bestaande procedure. Als de verdelingen op gedeelde coördinaten overeenkomen, kunnen deze tabellen tot één globale verdeling worden samengevoegd. De kandidaatstrategie kan elke toegestane beslisboom gebruiken, ook met gerandomiseerde keuzes. De formulering is exact voor de opgegeven beperkingen. Als veel tests samen toegankelijk zijn of veel testparen worden gemeten, kan het geheugengebruik nog steeds exponentieel groeien.
-
-- [Controles op kleine problemen](study/results/pool_checks.csv) vergelijken de lokale oplossing met een afzonderlijk lineair programma dat alle mogelijke uitkomsten voor de strategie meeneemt. De [schaalbaarheidsresultaten](study/results/pool_scale.csv) vermelden de boombreedte, dimensies, rekentijden en residuen na heroptimalisatie tegen de gevonden strategie.
-- [Binaire voorbeelden](study/results/exact_binary.csv) onderscheiden grenzen die via een expliciete constructie zijn verkregen van analytische grenzen. Bij een positieve breedte van de intervallen voor de marginale kansen vallen die grenzen niet noodzakelijk samen.
-- De [evaluatieresultaten](study/results/benchmark.csv) vermelden het hoogste aandeel nieuwe fouten (`H`), de drie afzonderlijke aandelen, het gezamenlijke aandeel nieuwe fouten, het foutpercentage, het verwachte aantal opgevraagde panelen en het verlies inclusief kosten (`J`). Een negatieve `gap` betekent dat de kandidaatstrategie een lager verlies heeft dan de beste bestaande procedure. Voor robuuste strategieën is `worst_fit` de optimale waarde over de verzameling mogelijke planningsverdelingen. Bij de gecombineerde doelstelling betekent een waarde van nul of lager dat aan alle eisen in het geschatte model kan worden voldaan.
-
-De planningseisen gelden voor de gespecificeerde verzameling verdelingen. Ze geven geen garantie voor toekomstige gegevens. Zo bedraagt het hoogste aandeel nieuwe fouten van de gecombineerde strategie bij de gassensoren 3,45% in de planning en 5,92% op de apart gehouden batch 10.
-
-## Gegevens
-
-| Bron | Meetpanelen en evaluatie |
-|---|---|
-| [UCI Gas Sensor Array Drift](https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset) | 16 sensoren. We trainen de modellen op batches 1–6, schatten de planningsfrequenties op batch 7 en evalueren batches 8–10 afzonderlijk. |
-| [UCI Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) | 14 sensorkanalen. We voorspellen interne pomplekkage. De koelerinstellingen 3, 20 en 100 worden afwisselend gebruikt voor training, planning en evaluatie. |
-| [Digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) en [Wine](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html) uit scikit-learn | Respectievelijk 16 beelduitsneden en 13 chemische kenmerken. Een gestratificeerde verdeling wijst ongeveer 50%, 25% en 25% toe aan training, planning en evaluatie. |
-
-Zie de [benchmarkcode](study/benchmark.py) voor de precieze opdeling, de startwaarden voor de toevalsgenerator, de selectie van bestaande procedures en de definities van de referentiestrategieën. Deze repository bevat geaggregeerde resultaten. Voor de brongegevens blijven de oorspronkelijke gebruiksvoorwaarden gelden.
