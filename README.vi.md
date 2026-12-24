@@ -1,6 +1,6 @@
 # MIPST-KNOW
 
-[English](README.md) · **Tiếng Việt** · [Français](README.fr.md) · [简体中文](README.zh.md)
+[English](README.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · **Tiếng Việt**
 
 **Bảo vệ quyết định đúng của nhiều quy trình hiện hành trong kiểm tra tuần tự**  
 Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille

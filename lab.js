@@ -203,7 +203,7 @@
   el('incumbents').addEventListener('input',showGap);
 
   function setLanguage(code) {
-    locale = ['vi','fr','zh'].includes(code) ? code : 'en';
+    locale = ['fr','nl','vi'].includes(code) ? code : 'en';
     language.value = locale;
     document.documentElement.lang = locale;
     words = translations[locale];

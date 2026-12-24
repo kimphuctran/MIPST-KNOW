@@ -1,6 +1,6 @@
 # MIPST-KNOW
 
-**English** · [Tiếng Việt](README.vi.md) · [Français](README.fr.md) · [简体中文](README.zh.md)
+**English** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
 
 **Multi-Incumbent Protection in Sequential Testing**  
 Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille

@@ -10,5 +10,4 @@
 #research-direction h3{font-family:inherit;text-wrap:balance;line-height:1.3;font-size:1.14rem;margin:1.1rem 0 .45rem;font-weight:680;letter-spacing:normal}
 .discovery-links{display:flex;flex-wrap:wrap;gap:.7em 1.6em}
 .discovery-links a{font-size:.94rem;color:var(--teal);font-weight:650;text-decoration:underline;text-underline-offset:.2em}
-#research-direction:lang(zh) h2{line-height:1.3;letter-spacing:normal}
 @media(max-width:720px){.discovery-grid{grid-template-columns:1fr;gap:1rem}}

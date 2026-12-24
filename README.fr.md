@@ -1,6 +1,6 @@
 # MIPST-KNOW
 
-[English](README.md) · [Tiếng Việt](README.vi.md) · **Français** · [简体中文](README.zh.md)
+[English](README.md) · **Français** · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
 
 **Préserver les décisions correctes de plusieurs procédures en test séquentiel**  
 Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille
