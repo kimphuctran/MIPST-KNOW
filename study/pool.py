@@ -160,8 +160,15 @@ def histories(sizes, costs, budget, prereq, groups=None):
     return states,edges
 
 
+def variable_count(sizes, k, bags, refs, obs, states):
+    """Count LP columns before generating any leaf-indexed assignment table."""
+    cell_count=sum(prod(int(sizes[i]) for i in bag if leaf[i] < 0)
+                   for _,j,_ in obs for leaf,_,_ in refs[j] for bag in bags)
+    return int(states)+len(obs)+int(k)*cell_count
+
+
 def solve(prior, sizes, costs, budget, prereq, refs, moments,
-          price=.01, tau=0., epsilon=None, groups=None, bag_limit=1000000):
+          price=.01, tau=0., epsilon=None, groups=None, bag_limit=1000000, column_limit=None):
     """Maximise the worst-law lower bound and recover a minimising policy.
 
     moments[scope] = (lower,upper) gives class-conditional bounds, sorted
@@ -185,6 +192,9 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
     obs = obligations(refs,tau,epsilon)
     L = len(obs)
     assert L>0
+    predicted = variable_count(sizes,k,bags,refs,obs,len(S))
+    if column_limit is not None and predicted > column_limit:
+        raise ValueError(f'Predicted {predicted} LP columns exceed limit {column_limit}')
     # Cell record = (local assignment, leaf index, start of the k columns).
     # Contradictory assignments are omitted. The same leaf tag b appears on
     # every bag, but we need only one reference's tags in each obligation.
@@ -200,6 +210,7 @@ def solve(prior, sizes, costs, budget, prereq, refs, moments,
                     col += k
             cells[d,u] = block
     start,width = col,col+len(S)
+    assert width == predicted
     c = np.zeros(width)
     c[start] = -1
     eq = [[(d,1.) for d in range(L)]]

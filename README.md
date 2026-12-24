@@ -1,5 +1,7 @@
 # MIPST-KNOW
 
+**English** · [Tiếng Việt](README.vi.md) · [Français](README.fr.md) · [简体中文](README.zh.md)
+
 **Multi-Incumbent Protection in Sequential Testing**  
 Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille
 
@@ -8,6 +10,30 @@ Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille
 Can one new testing policy preserve the correct decisions of several existing procedures while staying within budget on every path? MIPST-KNOW evaluates this question when individual test probabilities or overlapping pairs are known but the full dependence structure is uncertain.
 
 For each incumbent, **harm** is the fraction of all cases where that incumbent was correct and the replacement is wrong. **Worst harm** takes the maximum of these rates. **Union harm** counts a case once if at least one incumbent was correct. Priced loss adds the cost of information to the classification error rate.
+
+## Scientific Knowledge Discovery with HCLM
+
+My aim is to help scientists decide which observation could overturn a working hypothesis and when the evidence warrants a change in practice. Human-Centered Learning Mechanics (HCLM) gives people a way to specify what progress means, what must be protected and when to stop.
+
+**What a prediction leaves open**
+
+A black-box predictor can rank likely outcomes. A feature attribution may explain that ranking. Neither the score nor the attribution alone tells us whether another measurement is worth its cost, which earlier decisions a change would overturn or who can approve it.
+
+**How I test a proposed change**
+
+Before examining outcomes, state the competing explanations, the feasible tests and the risk limit. Compare the next test with stopping. Record the evidence that would reverse the decision, then let a reviewer accept, defer or reject the change. A predictive component can remain opaque while the decision rule is open to inspection.
+
+**What this lab establishes**
+
+This lab studies the planning problem behind that research programme. A policy protects several existing procedures while choosing tests under a hard budget. In the hydraulic data it can satisfy the planning constraints yet lose more correct decisions after the cooler setting changes. This is a reason to require independent checks before adoption.
+
+**Where I would test it next**
+
+The strongest opportunities arise where tests compete for scarce time or material. In predictive maintenance, choose a pressure or vibration check to distinguish pump leakage from a change in operating conditions. In environmental monitoring, prioritise a reference sample that could distinguish sensor drift from a real change in water quality. Both uses need prospective trials and measured costs.
+
+[HCLM paper](https://arxiv.org/abs/2605.22940) · [Interpretable models and black boxes](https://arxiv.org/abs/1811.10154) · [Research programme](https://sites.google.com/view/kim-phuc-tran)
+
+[Transfer diagnostics](study/results/coverage.csv) show a reversal on hydraulic setting 3. The combined policy loses 19.39% of all cases against its worst reference, compared with 2.05% for loss minimisation. Changing class shares alone cannot explain this reversal. On the [gas planning split](study/results/gas_threshold.csv), protecting priced loss as well as correct decisions raises the estimated minimum tolerance from 4.57% to 5.76%. Run `python reproduce.py --all` to regenerate both analyses.
 
 ## Explore the experiments
 

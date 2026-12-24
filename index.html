@@ -8,10 +8,13 @@
   <title>MIPST-KNOW · Multi-Incumbent Protection in Sequential Testing</title>
   <link rel="stylesheet" href="lab.css">
   <script defer src="lab-data.js"></script>
+  <script defer src="lab-i18n.js"></script>
   <script defer src="lab.js"></script>
+  <link rel="stylesheet" href="discovery.css">
+  <script defer src="discovery.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to experiments</a>
+  <a class="skip" href="#main" data-copy="skip">Skip to experiments</a>
   <header>
     <div class="wrap mast">
       <a class="brand" href="#top" id="top" aria-label="MIPST-KNOW home">
@@ -23,25 +26,34 @@
         MIPST-KNOW
       </a>
       <nav aria-label="Experiments">
-        <a href="#scale">Scale</a>
-        <a href="#benchmark" id="bench-link">Policy replay</a>
-        <a href="#gap">Information gap</a>
+        <a href="#scale" data-copy="scale">Scale</a>
+        <a href="#benchmark" id="bench-link" data-copy="replay">Policy replay</a>
+        <a href="#gap" data-copy="gap">Information gap</a>
       </nav>
-      <a class="repo" href="https://github.com/kimphuctran/MIPST-KNOW">GitHub <span aria-hidden="true">↗</span></a>
+      <div class="tools">
+        <a class="repo" href="https://github.com/kimphuctran/MIPST-KNOW">GitHub <span aria-hidden="true">↗</span></a>
+        <select id="language" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="vi" lang="vi">Tiếng Việt</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="zh" lang="zh-Hans">简体中文</option>
+        </select>
+      </div>
     </div>
   </header>
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow"><span class="flag"></span> Decision science lab</div>
-        <h1>Multi-Incumbent Protection<br>in Sequential Testing</h1>
-        <p>How many correct decisions could a replacement lose? Explore what a limited test budget and incomplete knowledge of test dependence allow a policy to protect.</p>
+        <div class="eyebrow" data-copy="hero"><span class="flag"></span> Decision science lab</div>
+        <h1 data-copy="title">Multi-Incumbent Protection<br>in Sequential Testing</h1>
+        <p data-copy="lead">How many correct decisions could a replacement lose? Explore what a limited test budget and incomplete knowledge of test dependence allow a policy to protect.</p>
         <div class="author"><a href="https://sites.google.com/view/kim-phuc-tran">Kim Phuc Tran</a> <span aria-hidden="true">·</span> GEMTEX, ENSAIT, Université de Lille</div>
+        <a id="discovery-jump" href="#research-direction">Scientific Knowledge Discovery with HCLM ↓</a>
       </div>
       <aside class="definition">
-        <span class="eyebrow">Reading the results</span>
-        <p>A <strong>new error</strong> occurs when the replacement is wrong on a case an incumbent gets right. Divide by the total number of cases.</p>
-        <p>Compute one rate per incumbent. The largest of these rates is <strong>worst harm</strong>. A lower rate means stronger protection.</p>
+        <span class="eyebrow" data-copy="read">Reading the results</span>
+        <p data-copy="error">A <strong>new error</strong> occurs when the replacement is wrong on a case an incumbent gets right. Divide by the total number of cases.</p>
+        <p data-copy="harm">Compute one rate per incumbent. The largest of these rates is <strong>worst harm</strong>. A lower rate means stronger protection.</p>
       </aside>
     </div>
   </div>
@@ -50,52 +62,52 @@
     <section id="scale" aria-labelledby="scale-title">
       <div class="intro">
         <div class="number" aria-hidden="true">01</div>
-        <div><p class="eyebrow">Synthetic study &nbsp; / &nbsp; Three incumbents</p>
-          <h2 id="scale-title">How much do paired observations help?</h2>
-          <p>Choose the number of available binary tests. All legal policies can use up to four credits on each path. The chart compares the smallest worst harm when individual test probabilities or overlapping pairs are known exactly within each class.</p>
+        <div><p class="eyebrow" data-copy="synthetic">Synthetic study &nbsp; / &nbsp; Three incumbents</p>
+          <h2 id="scale-title" data-copy="scaleTitle">How much do paired observations help?</h2>
+          <p data-copy="scaleLead">Choose the number of available binary tests. All legal policies can use up to four credits on each path. The chart compares the smallest worst harm when individual test probabilities or overlapping pairs are known exactly within each class.</p>
         </div>
       </div>
       <div class="card">
         <div class="scale-grid">
           <div class="chart">
-            <fieldset class="sizes" id="sizes"><legend>Available tests</legend></fieldset>
-            <div class="bar-title">Minimum worst harm <span>Lower is better ↓</span></div>
-            <div class="bar-label">Individual probabilities <strong id="single"></strong></div>
+            <fieldset class="sizes" id="sizes"><legend data-copy="available">Available tests</legend></fieldset>
+            <div class="bar-title" data-copy="minimum">Minimum worst harm <span>Lower is better ↓</span></div>
+            <div class="bar-label"><span data-copy="individual">Individual probabilities</span><strong id="single"></strong></div>
             <div class="track" aria-hidden="true"><div class="fill single" id="bar-single"></div><i></i></div>
-            <div class="bar-label">Overlapping pairs <strong id="pairs"></strong></div>
+            <div class="bar-label"><span data-copy="paired">Overlapping pairs</span><strong id="pairs"></strong></div>
             <div class="track" aria-hidden="true"><div class="fill pair" id="bar-pairs"></div><i></i></div>
             <div class="axis" aria-hidden="true"><span>0%</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span></div>
-            <p class="key"><b aria-hidden="true"></b> Dotted mark at 4% &nbsp; · &nbsp; Same test menu</p>
+            <p class="key" data-copy="key"><b aria-hidden="true"></b> Dotted mark at 4% &nbsp; · &nbsp; Same test menu</p>
           </div>
           <div class="readout" aria-live="polite" aria-atomic="true">
-            <p class="eyebrow">Reduction in worst harm</p>
+            <p class="eyebrow" data-copy="reduced">Reduction in worst harm</p>
             <div id="improvement" class="big"></div>
             <p id="reduction"></p>
             <div class="rule"></div>
-            <span class="eyebrow">Joint decision</span>
+            <span class="eyebrow" data-copy="joint">Joint decision</span>
             <p id="joint"></p>
           </div>
         </div>
         <div class="scale-tech">
           <div>
-            <div class="label">Local LP variables</div><strong id="local"></strong>
+            <div class="label" data-copy="local">Local LP variables</div><strong id="local"></strong>
           </div>
           <div>
-            <div class="label">Full LP variables</div><strong id="full"></strong>
+            <div class="label" data-copy="full">Full LP variables</div><strong id="full"></strong>
           </div>
           <div>
-            <div class="label">Accessible states</div><strong id="states"></strong>
+            <div class="label" data-copy="states">Accessible states</div><strong id="states"></strong>
           </div>
           <div>
-            <div class="label">Build + solve + verify</div><strong id="elapsed"></strong>
+            <div class="label" data-copy="timing">Build + solve + verify</div><strong id="elapsed"></strong>
           </div>
         </div>
         <details>
-          <summary>What the joint decision and computation measure</summary>
+          <summary data-copy="scaleDetail">What the joint decision and computation measure</summary>
           <div class="prose">
-            <p>The <strong>joint decision</strong> asks whether one policy can keep each new-error rate at or below 4% while matching or lowering every incumbent’s priced loss. Loss equals error probability plus 0.015 per credit. The reported joint value is the minimum worst violation across all six requirements. Zero or less means feasible.</p>
-            <p>The first test costs one credit. Each follow-up hub costs two and unlocks local tests costing one each. Every legal path therefore uses at most three tests. The paired specification uses the three pairwise tables within each routing test, hub and local test triple. Later hubs in the synthetic generator are deliberately more informative.</p>
-            <p>Computation figures refer to the six-requirement problem with pairwise data. Each local table carries an incumbent leaf, and neighbouring tables agree on shared coordinates. This yields an exact linear programme (LP) on this network of width two. Dense access or measurement patterns can still require exponential space. The full LP count is calculated from its dimensions. Times are from one recorded run.</p>
+            <p data-copy="six">The <strong>joint decision</strong> asks whether one policy can keep each new-error rate at or below 4% while matching or lowering every incumbent’s priced loss. Loss equals error probability plus 0.015 per credit. The reported joint value is the minimum worst violation across all six requirements. Zero or less means feasible.</p>
+            <p data-copy="paths">The first test costs one credit. Each follow-up hub costs two and unlocks local tests costing one each. Every legal path therefore uses at most three tests. The paired specification uses the three pairwise tables within each routing test, hub and local test triple. Later hubs in the synthetic generator are deliberately more informative.</p>
+            <p data-copy="structure">Computation figures refer to the six-requirement problem with pairwise data. Each local table carries an incumbent leaf, and neighbouring tables agree on shared coordinates. This yields an exact linear programme (LP) on this network of width two. Dense access or measurement patterns can still require exponential space. The full LP count is calculated from its dimensions. Times are from one recorded run.</p>
             <p id="checks"></p>
           </div>
         </details>
@@ -104,55 +116,55 @@
     <section id="benchmark" aria-labelledby="benchmark-title">
       <div class="intro">
         <div class="number" aria-hidden="true">02</div>
-        <div><p class="eyebrow">Recorded data &nbsp; / &nbsp; Held-out evaluation</p>
-          <h2 id="benchmark-title">Does protection transfer?</h2>
-          <p>Choose a held-out sample and a policy. Each candidate can open at most two panels in one group. Compare the same rule on the planning and evaluation records. These are replayed decisions with assumed costs.</p>
+        <div><p class="eyebrow" data-copy="recorded">Recorded data &nbsp; / &nbsp; Held-out evaluation</p>
+          <h2 id="benchmark-title" data-copy="replayTitle">Does protection transfer?</h2>
+          <p data-copy="replayLead">Choose a held-out sample and a policy. Each candidate can open at most two panels in one group. Compare the same rule on the planning and evaluation records. These are replayed decisions with assumed costs.</p>
         </div>
       </div>
       <div class="card">
         <div class="selectors">
-          <label>Evaluation sample<select id="dataset"></select></label>
-          <label>Candidate policy<select id="policy"></select></label>
+          <label><span data-copy="sample">Evaluation sample</span><select id="dataset"></select></label>
+          <label><span data-copy="policy">Candidate policy</span><select id="policy"></select></label>
         </div>
         <div class="bench-inside">
           <p class="small" id="split"></p>
           <div class="scores" aria-live="polite" aria-atomic="true">
-            <div><div class="label">Planning worst harm</div><strong id="fit"></strong></div>
-            <div><div class="label">Held-out worst harm</div><strong id="held"></strong></div>
-            <div><div class="label">Held-out union harm</div><strong id="union"></strong></div>
-            <div><div class="label">Held-out priced loss</div><strong id="loss"></strong></div>
+            <div><div class="label" data-copy="fit">Planning worst harm</div><strong id="fit"></strong></div>
+            <div><div class="label" data-copy="held">Held-out worst harm</div><strong id="held"></strong></div>
+            <div><div class="label" data-copy="union">Held-out union harm</div><strong id="union"></strong></div>
+            <div><div class="label" data-copy="loss">Held-out priced loss</div><strong id="loss"></strong></div>
           </div>
           <p class="interpret" id="interpret"></p>
           <div class="bench-grid">
             <div>
-              <h3>New errors by incumbent</h3>
-              <p class="small">Held-out rates on the same records</p>
+              <h3 data-copy="individualHarm">New errors by incumbent</h3>
+              <p class="small" data-copy="sameSample">Held-out rates on the same records</p>
               <div id="harm-bars"></div>
               <p class="small" id="bar-scale"></p>
             </div>
             <div>
-              <h3>How to read this policy</h3>
+              <h3 data-copy="understand">How to read this policy</h3>
               <p id="policy-note"></p>
               <p class="small" id="refs"></p>
             </div>
           </div>
         </div>
         <details open>
-          <summary>All candidate policies on this sample</summary>
+          <summary data-copy="all">All candidate policies on this sample</summary>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Policy comparison table, scroll horizontally on small screens">
             <table>
-              <caption>Choose a policy name to update the comparison. All entries use the current held-out sample.</caption>
-              <thead><tr><th scope="col">Policy</th><th scope="col">Worst harm</th><th scope="col">Union harm</th><th scope="col">Error</th><th scope="col">Mean tests</th><th scope="col">Priced loss</th></tr></thead>
+              <caption data-copy="caption">Choose a policy name to update the comparison. All entries use the current held-out sample.</caption>
+              <thead><tr><th scope="col" data-copy="policyCol">Policy</th><th scope="col" data-copy="worst">Worst harm</th><th scope="col" data-copy="unionCol">Union harm</th><th scope="col" data-copy="errCol">Error</th><th scope="col" data-copy="testCol">Mean tests</th><th scope="col" data-copy="lossCol">Priced loss</th></tr></thead>
               <tbody id="comparison"></tbody>
             </table>
           </div>
         </details>
         <details>
-          <summary>Definitions and experimental design</summary>
+          <summary data-copy="design">Definitions and experimental design</summary>
           <div class="prose">
-            <p><strong>Union harm</strong> counts a new error once if at least one incumbent was correct. It can exceed the largest individual rate. Priced loss adds 0.02 per test to error probability. Randomised policies are evaluated by averaging over action probabilities.</p>
-            <p>Each panel emits one bit from a decision stump fitted on the training rows. Panel indices modulo four define the allowed groups. One pair is chosen per group by training error, then the best three become fixed incumbents. Indexing begins at zero. The raw-feature benchmark observes richer inputs, so its score also reflects a difference in representation.</p>
-            <p>The planning rows supply class frequencies and conditional test tables. Estimated probabilities are treated as exact for optimisation. They carry no sampling guarantee. The planning rates above are empirical replays, distinct from worst-case guarantees over possible distributions. The cost and 5% joint tolerance here differ from the synthetic study.</p>
+            <p data-copy="unionDef"><strong>Union harm</strong> counts a new error once if at least one incumbent was correct. It can exceed the largest individual rate. Priced loss adds 0.02 per test to error probability. Randomised policies are evaluated by averaging over action probabilities.</p>
+            <p data-copy="training">Each panel emits one bit from a decision stump fitted on the training rows. Panel indices modulo four define the allowed groups. One pair is chosen per group by training error, then the best three become fixed incumbents. Indexing begins at zero. The raw-feature benchmark observes richer inputs, so its score also reflects a difference in representation.</p>
+            <p data-copy="estimated">The planning rows supply class frequencies and conditional test tables. Estimated probabilities are treated as exact for optimisation. They carry no sampling guarantee. The planning rates above are empirical replays, distinct from worst-case guarantees over possible distributions. The cost and 5% joint tolerance here differ from the synthetic study.</p>
           </div>
         </details>
       </div>
@@ -160,25 +172,25 @@
     <section id="gap" aria-labelledby="gap-title">
       <div class="intro">
         <div id="gap-number" class="number" aria-hidden="true">03</div>
-        <div><p class="eyebrow">Mathematical construction &nbsp; / &nbsp; Exact marginals</p>
-          <h2 id="gap-title">What is it worth to know the joint law?</h2>
-          <p>Both decision makers can adapt purchases as results arrive. One must design the policy before learning how the tests depend on one another. The other learns that dependence before choosing the policy.</p>
+        <div><p class="eyebrow" data-copy="construction">Mathematical construction &nbsp; / &nbsp; Exact marginals</p>
+          <h2 id="gap-title" data-copy="gapTitle">What is it worth to know the joint law?</h2>
+          <p data-copy="gapLead">Both decision makers can adapt purchases as results arrive. One must design the policy before learning how the tests depend on one another. The other learns that dependence before choosing the policy.</p>
         </div>
       </div>
       <div class="card">
         <div class="gap-grid">
           <div>
-            <label class="slide-label" for="incumbents">Number of incumbents <output id="m" for="incumbents">4</output></label>
+            <label class="slide-label" for="incumbents"><span data-copy="number">Number of incumbents</span><output id="m" for="incumbents">4</output></label>
             <input id="incumbents" type="range" min="2" max="16" step="1" value="4">
             <div class="axis ends" aria-hidden="true"><span>2</span><span>16</span></div>
-            <div class="bar-label">Choose before learning the law <strong id="v"></strong></div>
+            <div class="bar-label"><span data-copy="before">Choose before learning the law</span><strong id="v"></strong></div>
             <div class="track" aria-hidden="true"><div class="fill single" id="v-bar"></div></div>
-            <div class="bar-label">Learn the law first <strong id="w"></strong></div>
+            <div class="bar-label"><span data-copy="after">Learn the law first</span><strong id="w"></strong></div>
             <div class="track" aria-hidden="true"><div class="fill pair" id="w-bar"></div></div>
-            <div class="axis"><span>0%</span><span>Worst harm</span><span>25%</span></div>
+            <div class="axis"><span>0%</span><span data-copy="worst">Worst harm</span><span>25%</span></div>
           </div>
           <div class="readout" aria-live="polite" aria-atomic="true">
-            <span class="eyebrow">Ratio in the construction</span>
+            <span class="eyebrow" data-copy="ratio">Ratio in the construction</span>
             <div id="ratio" class="big"></div>
             <p id="ratio-text"></p>
             <div class="rule"></div>
@@ -186,20 +198,21 @@
           </div>
         </div>
         <details>
-          <summary>Why the two values differ</summary>
+          <summary data-copy="gapDetail">Why the two values differ</summary>
           <div class="prose">
-            <p>There are three labels with probabilities 0.45, 0.45 and 0.10. A verified ordered pair identifies two different incumbents. One predicts label 0, the other predicts 1, and all others predict 2. Outside those cells every incumbent predicts 2.</p>
-            <p>Each binary test has a known class-conditional probability. Several joint laws can agree on all those probabilities. A designer choosing first must protect against every admissible law. The informed designer can use a different policy for each law. We report the worst attainable protection across laws for each designer.</p>
-            <p>For <em>m</em> incumbents this construction gives <em>V</em> = 0.45/2 and <em>W</em> = 0.45/(2<em>m</em>). Their ratio reaches the general upper bound <em>m</em>. The number of tests and the budget both grow with <em>m</em>. The ratios illustrate a mathematical limit and do not estimate the cost of uncertainty in a particular dataset.</p>
+            <p data-copy="labels">There are three labels with probabilities 0.45, 0.45 and 0.10. A verified ordered pair identifies two different incumbents. One predicts label 0, the other predicts 1, and all others predict 2. Outside those cells every incumbent predicts 2.</p>
+            <p data-copy="known">Each binary test has a known class-conditional probability. Several joint laws can agree on all those probabilities. A designer choosing first must protect against every admissible law. The informed designer can use a different policy for each law. We report the worst attainable protection across laws for each designer.</p>
+            <p data-copy="bound">For <em>m</em> incumbents this construction gives <em>V</em> = 0.45/2 and <em>W</em> = 0.45/(2<em>m</em>). Their ratio reaches the general upper bound <em>m</em>. The number of tests and the budget both grow with <em>m</em>. The ratios illustrate a mathematical limit and do not estimate the cost of uncertainty in a particular dataset.</p>
           </div>
         </details>
       </div>
     </section>
+    <div id="research-direction" role="region" aria-labelledby="discovery-heading"></div>
   </main>
   <footer>
     <div class="wrap foot">
-      <div><strong>MIPST-KNOW</strong><p>All data are bundled locally. No uploads, tracking or remote computation.</p></div>
-      <div><a href="https://github.com/kimphuctran/MIPST-KNOW">Code and results ↗</a><a href="#top">Back to top ↑</a></div>
+      <div><strong>MIPST-KNOW</strong><p data-copy="privacy">All data are bundled locally. No uploads, tracking or remote computation.</p></div>
+      <div><a href="https://github.com/kimphuctran/MIPST-KNOW" data-copy="code">Code and results ↗</a><a href="#top" data-copy="back">Back to top ↑</a></div>
     </div>
   </footer>
 </body>

@@ -17,6 +17,7 @@ if a.synthetic or a.all:
 if a.all:
     call('prepare',str(a.inputs.resolve()))
     call('benchmark',str(a.inputs.resolve()))
+    call('transfer_check',str(a.inputs.resolve()))
     call('plot')
     subprocess.run([sys.executable,'build_web.py'],cwd=p,check=True)
 call('verify')
