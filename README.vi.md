@@ -1,33 +1,44 @@
-# MIPST-KNOW
+# Bảo vệ quyết định đúng của nhiều quy trình hiện hành trong kiểm định tuần tự
 
 [English](README.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · **Tiếng Việt**
 
-**Bảo vệ quyết định đúng của nhiều quy trình hiện hành trong kiểm tra tuần tự**  
 Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille
+
+Một đội bảo trì muốn dùng chung một quy trình chẩn đoán cho nhiều cơ sở. Nếu áp suất và độ rung chưa từng được đo cùng lúc, họ có thể mất bao nhiêu chẩn đoán đúng khi đổi quy trình?
+
+MIPST viết tắt của Multi-Incumbent Protection in Sequential Testing. KNOW rút gọn từ knowledge, chỉ những gì ta biết về quan hệ phụ thuộc giữa các kết quả đo khi chọn chính sách. Tên phần mềm là MIPST-KNOW.
 
 [Phòng thí nghiệm tương tác](https://kimphuctran.github.io/MIPST-KNOW/?lang=vi) · [Mã nguồn](https://github.com/kimphuctran/MIPST-KNOW) · [Kết quả tổng hợp](study/results/)
 
-Một chính sách kiểm tra mới có thể giữ lại các quyết định đúng của nhiều quy trình hiện hành mà vẫn tuân thủ ngân sách trên mọi nhánh hay không? MIPST-KNOW nghiên cứu câu hỏi này khi ta biết xác suất của từng phép thử hoặc xác suất đồng thời của các cặp có chung phép thử, trong khi cấu trúc phụ thuộc đầy đủ vẫn chưa biết.
+## Khi chọn chính sách, người lập kế hoạch biết những gì?
 
-Với mỗi quy trình hiện hành, **tỷ lệ lỗi mới** là số trường hợp quy trình đó dự đoán đúng nhưng chính sách thay thế dự đoán sai, chia cho tổng số trường hợp. **Tỷ lệ lỗi mới cao nhất** là giá trị lớn nhất trong các tỷ lệ này. **Tỷ lệ lỗi mới gộp** tính mỗi lỗi của chính sách thay thế một lần nếu ít nhất một quy trình hiện hành dự đoán đúng. Tổn thất kể cả chi phí bằng tỷ lệ phân loại sai cộng với chi phí thu thập thông tin.
+Hai quy trình cùng chẩn đoán sai 10 trong 100 máy bơm. Nếu các ca sai trùng nhau, đổi quy trình vẫn giữ được mọi chẩn đoán đúng. Nếu không có ca sai nào trùng nhau, 10 chẩn đoán đúng trước đó sẽ bị mất. Tỷ lệ sai của từng quy trình không cho biết tình huống nào xảy ra.
+
+Đội bảo trì cần thay nhiều quy trình bằng một chính sách duy nhất, tuân thủ ngân sách trên mọi nhánh. Ngay cả khi biết chính xác phân phối của từng cặp phép thử được phép mua, ta vẫn có thể chưa biết những ca sai nào trùng nhau. Thiếu thông tin đó khiến ta mất bao nhiêu khả năng bảo vệ quyết định đúng?
+
+Với mỗi quy trình hiện hành, tỷ lệ lỗi mới là số trường hợp quy trình đó dự đoán đúng nhưng chính sách thay thế dự đoán sai, chia cho tổng số trường hợp. Tỷ lệ lỗi mới cao nhất là giá trị lớn nhất trong các tỷ lệ này. Tỷ lệ lỗi mới gộp tính mỗi lỗi của chính sách thay thế một lần nếu ít nhất một quy trình hiện hành dự đoán đúng. Tổn thất kể cả chi phí bằng tỷ lệ phân loại sai cộng với chi phí thu thập thông tin.
+
+Với m quy trình hiện hành, nếu phải chọn chính sách trước khi biết phân phối đồng thời, tỷ lệ lỗi mới lớn nhất sau tối ưu có thể tăng gấp m lần. Bài báo xây dựng một họ phép thử nhị phân đạt đúng cận này. Chương trình tuyến tính dùng từng lá của mỗi quy trình làm chỉ số cho các bảng xác suất cục bộ. Nhờ vậy, các đường đi của quy trình cũ không làm tăng độ rộng của đồ thị.
+
+Ba thí nghiệm so sánh thông tin từ từng phép thử và từng cặp, đánh giá lại chính sách khi điều kiện vận hành thay đổi và minh họa cận lý thuyết khi tăng số quy trình.
 
 ## Khám phá tri thức khoa học với HCLM
 
 Tôi nghiên cứu cách chọn quan sát có khả năng bác bỏ một giả thuyết và xác định khi nào bằng chứng đủ mạnh để thay đổi quy trình. Với Human-Centered Learning Mechanics (HCLM), con người đặt mục tiêu cải thiện, xác định những gì cần bảo vệ và quyết định khi nào nên dừng.
 
-**Những câu hỏi còn lại sau dự báo**
+### Những câu hỏi còn lại sau dự báo
 
 Mô hình hộp đen có thể xếp hạng các kết quả có khả năng xảy ra. Phân tích đóng góp của từng biến có thể giải thích thứ hạng đó. Chỉ dựa vào hai thông tin này, ta chưa biết phép đo tiếp theo có đáng chi phí hay không, những quyết định đúng nào sẽ bị mất và ai có quyền phê duyệt thay đổi.
 
-**Cách tôi kiểm tra một đề xuất**
+### Cách tôi kiểm tra một đề xuất
 
 Trước khi xem kết quả, hãy nêu các giả thuyết cạnh tranh, phép thử khả thi và giới hạn rủi ro. So sánh việc thử tiếp với dừng lại. Ghi rõ bằng chứng nào sẽ đảo ngược quyết định, rồi để người phụ trách chấp thuận, hoãn hoặc từ chối. Ngay cả khi mô hình dự báo khó diễn giải, ta vẫn có thể kiểm tra quy tắc ra quyết định.
 
-**Kết quả của nghiên cứu này**
+### Kết quả của nghiên cứu này
 
 Nghiên cứu này giải quyết khâu lập kế hoạch. Một chính sách phải bảo vệ nhiều quy trình hiện có khi chọn phép thử trong giới hạn ngân sách cứng. Trên dữ liệu thủy lực, chính sách có thể đáp ứng ràng buộc lúc lập kế hoạch nhưng làm mất nhiều quyết định đúng hơn khi chế độ làm mát thay đổi. Vì vậy, cần kiểm tra độc lập trước khi áp dụng.
 
-**Hướng kiểm chứng tiếp theo**
+### Hướng kiểm chứng tiếp theo
 
 Tiềm năng lớn nhất nằm ở những nơi thời gian hoặc vật liệu thử nghiệm khan hiếm. Trong bảo trì dự báo, có thể chọn đo áp suất hay độ rung để phân biệt rò rỉ bơm với thay đổi chế độ vận hành. Trong quan trắc môi trường, có thể ưu tiên mẫu đối chứng giúp phân biệt độ trôi cảm biến với biến đổi chất lượng nước. Cả hai cần thử nghiệm tiến cứu và đo chi phí thực.
 

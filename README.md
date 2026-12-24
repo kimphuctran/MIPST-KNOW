@@ -1,33 +1,44 @@
-# MIPST-KNOW
+# Multi-Incumbent Protection in Sequential Testing
 
 **English** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
 
-**Multi-Incumbent Protection in Sequential Testing**  
 Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille
+
+A maintenance team needs one diagnostic procedure for several installations. How many correct diagnoses could it lose if pressure and vibration readings have never been recorded together?
+
+Multi-Incumbent Protection in Sequential Testing (MIPST) is the decision problem. KNOW is short for knowledge of how test results depend on one another when the policy is chosen. We call the software MIPST-KNOW.
 
 [Interactive lab](https://kimphuctran.github.io/MIPST-KNOW/) · [Code](https://github.com/kimphuctran/MIPST-KNOW) · [Aggregate results](study/results/)
 
-Can one new testing policy preserve the correct decisions of several existing procedures while staying within budget on every path? MIPST-KNOW evaluates this question when individual test probabilities or overlapping pairs are known but the full dependence structure is uncertain.
+## What does the planner know?
 
-For each incumbent, **harm** is the fraction of all cases where that incumbent was correct and the replacement is wrong. **Worst harm** takes the maximum of these rates. **Union harm** counts a case once if at least one incumbent was correct. Priced loss adds the cost of information to the classification error rate.
+Suppose two procedures each misdiagnose ten pumps out of a hundred. If the mistakes coincide, switching procedures costs no correct diagnoses. If they occur on different pumps, ten previously correct diagnoses are lost. Separate error rates leave this difference invisible.
+
+A maintenance service must replace several procedures with one policy that stays within budget on every path. Even exact frequencies for every permitted test pair can leave the overlap of errors unknown. How much does that missing knowledge cost?
+
+For each incumbent, harm is the fraction of all cases where that incumbent was correct and the replacement is wrong. Worst harm takes the maximum of these rates. Union harm counts a replacement error once if at least one incumbent was correct. Priced loss adds the cost of information to the classification error rate.
+
+With m incumbents, choosing the policy before learning the joint distribution can multiply the smallest worst-case harm by as much as m. A family of binary tests attains this bound. The solver keeps a separate table index for each terminal leaf of an incumbent, so its path need not enlarge the graph used to compute the policy.
+
+The three experiments compare individual and paired observations, replay policies under different operating conditions and vary the number of incumbents to show the information bound.
 
 ## Scientific Knowledge Discovery with HCLM
 
 My aim is to help scientists decide which observation could overturn a working hypothesis and when the evidence warrants a change in practice. Human-Centered Learning Mechanics (HCLM) gives people a way to specify what progress means, what must be protected and when to stop.
 
-**What a prediction leaves open**
+### What a prediction leaves open
 
 A black-box predictor can rank likely outcomes. A feature attribution may explain that ranking. Neither the score nor the attribution alone tells us whether another measurement is worth its cost, which earlier decisions a change would overturn or who can approve it.
 
-**How I test a proposed change**
+### How I test a proposed change
 
 Before examining outcomes, state the competing explanations, the feasible tests and the risk limit. Compare the next test with stopping. Record the evidence that would reverse the decision, then let a reviewer accept, defer or reject the change. A predictive component can remain opaque while the decision rule is open to inspection.
 
-**What this lab establishes**
+### What this lab establishes
 
 This lab studies the planning problem behind that research programme. A policy protects several existing procedures while choosing tests under a hard budget. In the hydraulic data it can satisfy the planning constraints yet lose more correct decisions after the cooler setting changes. This is a reason to require independent checks before adoption.
 
-**Where I would test it next**
+### Where I would test it next
 
 The strongest opportunities arise where tests compete for scarce time or material. In predictive maintenance, choose a pressure or vibration check to distinguish pump leakage from a change in operating conditions. In environmental monitoring, prioritise a reference sample that could distinguish sensor drift from a real change in water quality. Both uses need prospective trials and measured costs.
 

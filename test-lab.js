@@ -34,3 +34,14 @@ for (const key of Object.keys(names)) {
   }
 }
 console.log('Passed four test menus, eight evaluation samples, eleven policies and fifteen information ratios.');
+
+require('./lab-i18n.js');
+const markup = require('node:fs').readFileSync(__dirname+'/index.html','utf8');
+const keys = [...markup.matchAll(/data-copy="(.*?)"/g)].map(m=>m[1]);
+for (const language of ['fr','nl','vi']) {
+  const copy = globalThis.MIPST_COPY[language];
+  for (const key of keys) assert.ok(copy[key],language+' lacks '+key);
+  assert.match(copy.name,/Multi-Incumbent Protection in Sequential Testing.*KNOW.*knowledge.*MIPST-KNOW/);
+}
+assert.ok(markup.indexOf('Multi-Incumbent Protection in Sequential Testing')<markup.indexOf('MIPST-KNOW'));
+console.log('Verified the project name and the labels for all four languages.');

@@ -212,3 +212,23 @@ html[lang=vi] h1,html[lang=vi] h2 {line-height:1.2}
   .brand {font-size:.98rem}
   nav a {font-size:.8rem}
 }
+
+.hero .project-name {font-size:.96rem;line-height:1.55;color:#c6e5dc;max-width:68ch}
+.definition .overlap-line,.overlap-result {display:flex;align-items:center;justify-content:space-between;gap:.9rem}
+.overlap-line {margin-top:1.2rem;font-size:.95rem}
+.overlap-line span {font-size:1.25rem;font-weight:650}
+#common {accent-color:#ffb27b;margin:0 0 .8rem}
+.overlap-result {padding-top:1rem;border-top:1px solid #5a8680;font-size:.94rem}
+.overlap-result output {font:normal 1.85rem/1.1 var(--serif);color:#ffc49c;white-space:nowrap;letter-spacing:-.03em}
+.definition [data-copy=hint] {color:#c6e5dc;font-size:.87rem;margin-top:1.1rem}
+.reading {display:grid;align-items:start;grid-template-columns:1fr 2.4fr 2.4fr;gap:2rem;padding:1.9rem 0;border-bottom:1px solid var(--line);color:var(--slate)}
+.reading p {margin:0;line-height:1.5;font-size:.95rem}
+.reading .eyebrow {margin-top:.25em}
+@media (max-width:740px) {
+  .reading {grid-template-columns:1fr;gap:.6rem;padding-block:1.5rem}
+  .hero .project-name {font-size:.93rem}
+}
+@media (max-width:460px) {
+  .brand {font-size:.92rem;white-space:normal;line-height:1.16;max-width:135px}
+  .brand svg {flex-shrink:0}
+}

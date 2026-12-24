@@ -202,6 +202,14 @@
   }
   el('incumbents').addEventListener('input',showGap);
 
+  // Both procedures make ten errors in a population of one hundred.
+  function showOverlap() {
+    const common = Number(el('common').value);
+    write('common-count', integer(common));
+    write('lost', integer(10-common)+' / '+integer(100));
+  }
+  el('common').addEventListener('input',showOverlap);
+
   function setLanguage(code) {
     locale = ['fr','nl','vi'].includes(code) ? code : 'en';
     language.value = locale;
@@ -215,7 +223,7 @@
     el('top').setAttribute('aria-label',a.home);
     document.querySelector('nav').setAttribute('aria-label',a.nav);
     document.querySelector('.table-wrap').setAttribute('aria-label',a.table);
-    document.title = locale==='en'?original.title:'MIPST-KNOW · '+document.querySelector('h1').textContent;
+    document.title = locale==='en'?original.title:words.title+' · '+words.brand;
     description.content = locale==='en'?original.description:words.lead;
     for (const option of el('dataset').options) option.textContent = datasetText(option.value);
     for (const option of el('policy').options) {
@@ -223,6 +231,7 @@
       option.textContent = title;
       table.get(option.value).button.textContent = title;
     }
+    showOverlap();
     showScale(el('sizes').querySelector('input:checked').value);
     showReplay();
     showGap();

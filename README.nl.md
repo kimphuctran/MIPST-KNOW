@@ -1,33 +1,44 @@
-# MIPST-KNOW
+# Juiste diagnoses van meerdere bestaande procedures behouden bij sequentieel testen
 
 [English](README.md) · [Français](README.fr.md) · **Nederlands** · [Tiếng Việt](README.vi.md)
 
-**Bescherming van meerdere bestaande procedures bij sequentieel testen**  
 Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille
+
+Een onderhoudsteam wil op verschillende locaties dezelfde diagnoseprocedure gebruiken. Hoeveel juiste diagnoses kunnen verloren gaan als druk en trillingen nooit samen zijn gemeten?
+
+MIPST staat voor Multi-Incumbent Protection in Sequential Testing. KNOW is een verkorting van knowledge en verwijst naar wat bij de keuze van de strategie bekend is over de samenhang tussen testuitslagen. De software heet MIPST-KNOW.
 
 [Interactief lab](https://kimphuctran.github.io/MIPST-KNOW/?lang=nl) · [Broncode](https://github.com/kimphuctran/MIPST-KNOW) · [Geaggregeerde resultaten](study/results/)
 
-Kan één nieuwe teststrategie de juiste beslissingen van verschillende bestaande procedures behouden en op elk mogelijk beslispad binnen het testbudget blijven? MIPST-KNOW onderzoekt die vraag wanneer de kansen op uitkomsten van afzonderlijke tests of van overlappende testparen bekend zijn, maar er onzekerheid bestaat over de volledige afhankelijkheidsstructuur.
+## Wat is bekend bij de keuze van de strategie?
 
-Voor elke bestaande procedure berekenen we het **aandeel nieuwe fouten**. We tellen de gevallen waarin die procedure het juiste antwoord gaf en de vervangende strategie een fout maakt, en delen die telling door het totale aantal gevallen. Het **hoogste aandeel nieuwe fouten** is het maximum van deze percentages. Voor het **gezamenlijke aandeel nieuwe fouten** tellen we een fout van de vervangende strategie één keer mee als minstens één bestaande procedure het juiste antwoord gaf. Het verlies inclusief kosten is de som van het classificatiefoutpercentage en de kosten van de ingewonnen informatie, uitgedrukt op dezelfde schaal.
+Twee procedures stellen elk bij tien van de honderd pompen een verkeerde diagnose. Als de fouten samenvallen, blijft bij de overstap elke juiste diagnose behouden. Gaat het om verschillende pompen, dan gaan tien juiste diagnoses verloren. Uit de afzonderlijke foutpercentages valt dit verschil niet af te leiden.
+
+Een onderhoudsdienst moet meerdere procedures vervangen door één strategie die op elk beslispad binnen het budget blijft. Zelfs als de verdeling van elk toegestaan testpaar bekend is, kan de overlap tussen de fouten onbekend blijven. Wat kost die ontbrekende kennis?
+
+Voor elke bestaande procedure berekenen we het aandeel nieuwe fouten. We tellen de gevallen waarin die procedure het juiste antwoord gaf en de vervangende strategie een fout maakt, en delen die telling door het totale aantal gevallen. Het hoogste aandeel nieuwe fouten is het maximum van deze percentages. Voor het gezamenlijke aandeel nieuwe fouten tellen we een fout van de vervangende strategie één keer mee als minstens één bestaande procedure het juiste antwoord gaf. Het verlies inclusief kosten is de som van het classificatiefoutpercentage en de kosten van de ingewonnen informatie, uitgedrukt op dezelfde schaal.
+
+Bij m bestaande procedures kan het minimaal haalbare maximale aandeel nieuwe fouten m keer zo groot zijn als de strategie moet worden gekozen voordat de gezamenlijke verdeling bekend is. Een familie van binaire tests bereikt die grens. De oplosser gebruikt elk eindblad van een bestaande procedure als index voor lokale tabellen. Zo hoeven de paden van de procedure de graaf niet te vergroten.
+
+De drie experimenten vergelijken afzonderlijke en gepaarde waarnemingen, toetsen de strategieën onder andere bedrijfsomstandigheden en tonen de grens voor verschillende aantallen procedures.
 
 ## Wetenschappelijke kennis ontdekken met HCLM
 
 Ik wil wetenschappers helpen bepalen welke waarneming een werkhypothese kan weerleggen en wanneer er genoeg bewijs is om de werkwijze aan te passen. Met Human-Centered Learning Mechanics (HCLM) leggen mensen vast wat ze als vooruitgang beschouwen, wat ze willen beschermen en wanneer ze stoppen.
 
-**Welke vragen blijven open na een voorspelling?**
+### Welke vragen blijven open na een voorspelling?
 
 Een blackboxmodel kan uitkomsten rangschikken naar waarschijnlijkheid. De bijdrage van elk kenmerk kan die rangschikking helpen verklaren. Daarmee weten we nog niet of een extra meting de kosten waard is, welke eerdere beslissingen door de wijziging zouden veranderen of wie de wijziging mag goedkeuren.
 
-**Hoe ik een wijzigingsvoorstel toets**
+### Hoe ik een wijzigingsvoorstel toets
 
 Leg vóór de analyse vast welke verklaringen met elkaar concurreren, welke tests uitvoerbaar zijn en welk risico aanvaardbaar is. Vergelijk doorgaan met de volgende test met nu stoppen. Noteer welk bewijs de beslissing zou doen kantelen. Laat een beoordelaar vervolgens de wijziging goedkeuren, uitstellen of afwijzen. Ook als het voorspelmodel moeilijk te doorgronden is, kan de beslisregel controleerbaar zijn.
 
-**Wat dit lab laat zien**
+### Wat dit lab laat zien
 
 Dit lab onderzoekt het planningsvraagstuk achter het onderzoeksprogramma. Een strategie kiest tests binnen een strikt budget en houdt daarbij rekening met de juiste beslissingen van meerdere bestaande procedures. In de hydraulische gegevens kan de strategie aan alle planningseisen voldoen en toch meer juiste beslissingen verliezen zodra de koeler anders wordt ingesteld. Dat pleit voor een onafhankelijke toets vóór invoering.
 
-**Waar ik de aanpak verder wil toetsen**
+### Waar ik de aanpak verder wil toetsen
 
 De grootste mogelijkheden zie ik waar verschillende tests om schaarse tijd of schaars materiaal concurreren. Bij voorspellend onderhoud kan een druk- of trillingsmeting helpen om pomplekkage te onderscheiden van een verandering in de bedrijfsomstandigheden. Bij milieumonitoring kan een gericht gekozen referentiemonster uitwijzen of een sensor afdrijft of de waterkwaliteit werkelijk verandert. Voor beide toepassingen zijn prospectieve proeven en metingen van de werkelijke kosten nodig.
 

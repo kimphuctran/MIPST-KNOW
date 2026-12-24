@@ -1,33 +1,44 @@
-# MIPST-KNOW
+# Préserver les bons diagnostics de plusieurs procédures en test séquentiel
 
 [English](README.md) · **Français** · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
 
-**Préserver les décisions correctes de plusieurs procédures en test séquentiel**  
 Kim Phuc Tran · GEMTEX, ENSAIT, Université de Lille
+
+Une équipe de maintenance souhaite adopter une procédure commune à plusieurs installations. Combien de bons diagnostics risque-t-elle de perdre si la pression et les vibrations n’ont jamais été mesurées ensemble ?
+
+MIPST signifie Multi-Incumbent Protection in Sequential Testing. KNOW abrège le mot anglais knowledge et désigne ce que l’on sait de la dépendance entre les résultats des tests au moment de choisir la politique. Le logiciel s’appelle MIPST-KNOW.
 
 [Laboratoire interactif](https://kimphuctran.github.io/MIPST-KNOW/?lang=fr) · [Code](https://github.com/kimphuctran/MIPST-KNOW) · [Résultats agrégés](study/results/)
 
-Une nouvelle politique de test peut-elle préserver les bonnes décisions de plusieurs procédures en place tout en respectant le budget sur chaque parcours ? MIPST-KNOW étudie cette question lorsque les probabilités individuelles ou les probabilités conjointes de paires de tests pouvant se recouper sont connues, mais que la structure de dépendance complète reste incertaine.
+## De quelles informations dispose-t-on au moment de choisir ?
 
-Pour chaque procédure en place, le **taux de nouvelles erreurs** est la proportion, parmi tous les cas, de ceux que la procédure traite correctement et sur lesquels la nouvelle politique se trompe. Le **taux maximal** est le plus élevé de ces taux. Le **taux sur l’union** compte une seule fois chaque erreur de la nouvelle politique dès qu’au moins une procédure en place avait raison. La perte avec coût ajoute au taux d’erreur de classification le coût de l’information acquise.
+Deux procédures se trompent chacune sur dix pompes sur cent. Si elles se trompent sur les mêmes pompes, le changement préserve tous les bons diagnostics. Si leurs erreurs portent sur des pompes différentes, dix bons diagnostics sont perdus. Les taux d’erreur pris séparément ne permettent pas de trancher.
+
+Le service doit remplacer plusieurs procédures par une seule politique qui respecte le budget sur chaque parcours. Même si la loi de chaque paire de tests autorisée est connue, le recoupement des erreurs peut rester inconnu. Que coûte cette information manquante ?
+
+Pour chaque procédure en place, le taux de nouvelles erreurs est la proportion, parmi tous les cas, de ceux que la procédure traite correctement et sur lesquels la nouvelle politique se trompe. Le taux maximal est le plus élevé de ces taux. Le taux sur l’union compte une seule fois chaque erreur de la nouvelle politique dès qu’au moins une procédure en place avait raison. La perte avec coût ajoute au taux d’erreur de classification le coût de l’information acquise.
+
+Pour m procédures en place, le fait de choisir la politique avant de connaître la loi conjointe peut multiplier par m le plus petit taux maximal de nouvelles erreurs. Une famille de tests binaires atteint cette borne. Le programme linéaire utilise les feuilles de chaque procédure comme indices des tables locales. Le graphe peut ainsi rester indépendant de ses parcours.
+
+Les trois expériences comparent les observations individuelles et par paires, réévaluent les politiques dans des conditions différentes et illustrent la borne en faisant varier le nombre de procédures.
 
 ## La découverte de connaissances scientifiques avec HCLM
 
 Je cherche à déterminer quelle observation pourrait réfuter une hypothèse et à quel moment les preuves justifient un changement de pratique. Avec Human-Centered Learning Mechanics (HCLM), les personnes responsables définissent les progrès attendus, les acquis à préserver et les conditions d’arrêt.
 
-**Les questions que laisse ouvertes une prédiction**
+### Les questions que laisse ouvertes une prédiction
 
 Un modèle boîte noire peut classer les résultats possibles. Une analyse de la contribution des variables peut éclairer ce classement. Ces éléments seuls ne disent pas si une mesure supplémentaire vaut son coût, quelles décisions correctes seraient perdues ni qui peut autoriser le changement.
 
-**Comment je mets une proposition à l’épreuve**
+### Comment je mets une proposition à l’épreuve
 
 Avant d’examiner les résultats, préciser les hypothèses concurrentes, les essais possibles et la limite de risque. Comparer le prochain essai à l’arrêt. Consigner ce qui ferait changer la décision, puis laisser la personne responsable accepter, différer ou refuser la modification. La règle de décision reste vérifiable même si le prédicteur est opaque.
 
-**Ce que montre cette étude**
+### Ce que montre cette étude
 
 Cette étude porte sur la planification. La politique doit préserver les bonnes décisions de plusieurs procédures en choisissant des essais sous une limite budgétaire stricte. Sur les données hydrauliques, elle peut satisfaire les contraintes de planification et perdre davantage de bonnes décisions lorsque le régime de refroidissement change. Une vérification indépendante s’impose avant adoption.
 
-**Prochaines pistes à évaluer**
+### Prochaines pistes à évaluer
 
 Le potentiel est particulièrement important lorsque le temps ou les matériaux sont rares. En maintenance prédictive, on pourrait choisir entre pression et vibration pour distinguer une fuite de pompe d’un changement de régime. En surveillance environnementale, un prélèvement de référence pourrait départager dérive du capteur et variation de la qualité de l’eau. Les deux pistes exigent des essais prospectifs et des coûts mesurés.
 

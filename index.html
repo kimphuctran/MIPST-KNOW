@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#113f3d">
   <meta name="description" content="Explore multi-incumbent protection, testing budgets and uncertainty about test dependence. An offline research lab by Kim Phuc Tran.">
-  <title>MIPST-KNOW · Multi-Incumbent Protection in Sequential Testing</title>
+  <title>Multi-Incumbent Protection in Sequential Testing · Decision lab</title>
   <link rel="stylesheet" href="lab.css">
   <script defer src="lab-data.js"></script>
   <script defer src="lab-i18n.js"></script>
@@ -17,13 +17,13 @@
   <a class="skip" href="#main" data-copy="skip">Skip to experiments</a>
   <header>
     <div class="wrap mast">
-      <a class="brand" href="#top" id="top" aria-label="MIPST-KNOW home">
+      <a class="brand" href="#top" id="top" aria-label="Decision lab home">
         <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
           <path d="M5 25 17 7 30 25M5 25h25M17 7v18" stroke="currentColor" stroke-width="2.2" fill="none"/>
           <g fill="#113f3d"><circle cx="5" cy="25" r="4"/><circle cx="30" cy="25" r="4"/><circle cx="17" cy="7" r="4"/></g>
           <circle cx="17" cy="25" r="5" fill="#c15b2c" stroke="white" stroke-width="1.5"/>
         </svg>
-        MIPST-KNOW
+        <span data-copy="brand">Decision lab</span>
       </a>
       <nav aria-label="Experiments">
         <a href="#scale" data-copy="scale">Scale</a>
@@ -44,21 +44,33 @@
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow" data-copy="hero"><span class="flag"></span> Decision science lab</div>
-        <h1 data-copy="title">Multi-Incumbent Protection<br>in Sequential Testing</h1>
-        <p data-copy="lead">How many correct decisions could a replacement lose? Explore what a limited test budget and incomplete knowledge of test dependence allow a policy to protect.</p>
+        <div class="eyebrow" data-copy="hero"><span class="flag"></span> Policy design under uncertainty</div>
+        <h1 data-copy="title">Multi-Incumbent Protection in Sequential Testing</h1>
+        <p data-copy="lead">A maintenance team needs one diagnostic procedure for several installations. How many correct diagnoses could it lose if pressure and vibration readings have never been recorded together?</p>
+        <p class="project-name" data-copy="name">Multi-Incumbent Protection in Sequential Testing (MIPST) is the decision problem. KNOW is short for knowledge of how test results depend on one another when the policy is chosen. We call the software MIPST-KNOW.</p>
         <div class="author"><a href="https://sites.google.com/view/kim-phuc-tran">Kim Phuc Tran</a> <span aria-hidden="true">·</span> GEMTEX, ENSAIT, Université de Lille</div>
         <a id="discovery-jump" href="#research-direction">Scientific Knowledge Discovery with HCLM ↓</a>
       </div>
-      <aside class="definition">
-        <span class="eyebrow" data-copy="read">Reading the results</span>
-        <p data-copy="error">A <strong>new error</strong> occurs when the replacement is wrong on a case an incumbent gets right. Divide by the total number of cases.</p>
-        <p data-copy="harm">Compute one rate per incumbent. The largest of these rates is <strong>worst harm</strong>. A lower rate means stronger protection.</p>
+      <aside class="definition" aria-labelledby="sample-title">
+        <span class="eyebrow" id="sample-title" data-copy="example">Example · 100 pumps</span>
+        <p data-copy="scenario" id="sample-question">Two procedures each misdiagnose 10 pumps. How many mistakes do they share?</p>
+        <div class="overlap-line"><label for="common" data-copy="common">Errors in common</label><span id="common-count">5</span></div>
+        <input id="common" type="range" min="0" max="10" value="5" step="1" aria-describedby="sample-question">
+        <div class="overlap-result" aria-live="polite" aria-atomic="true">
+          <span data-copy="lost">Correct diagnoses lost</span>
+          <output for="common" id="lost">5 / 100</output>
+        </div>
+        <p data-copy="hint">Both error rates stay at 10%. Only the overlap changes.</p>
       </aside>
     </div>
   </div>
   <noscript><div class="wrap warning">Enable JavaScript to display the bundled experiments. All calculations run on this device.</div></noscript>
   <main class="wrap" id="main">
+      <aside class="reading">
+        <span class="eyebrow" data-copy="read">Reading the results</span>
+        <p data-copy="error">A new error occurs when the replacement is wrong on a case an incumbent gets right. Divide by the total number of cases.</p>
+        <p data-copy="harm">Compute one rate per incumbent. The largest of these rates is worst harm. A lower rate means stronger protection.</p>
+      </aside>
     <section id="scale" aria-labelledby="scale-title">
       <div class="intro">
         <div class="number" aria-hidden="true">01</div>
