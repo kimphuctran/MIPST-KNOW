@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript when you use these research materials."
+type: software
+title: "MIPST-KNOW: Multi-Incumbent Protection in Sequential Testing"
+authors:
+  - family-names: Tran
+    given-names: Kim Phuc
+    orcid: "https://orcid.org/0000-0002-6005-1497"
+repository-code: "https://github.com/kimphuctran/MIPST-KNOW"
+preferred-citation:
+  type: unpublished
+  title: "Protecting multiple incumbent procedures in sequential testing under dependence uncertainty"
+  authors:
+    - family-names: Tran
+      given-names: Kim Phuc
+      orcid: "https://orcid.org/0000-0002-6005-1497"
+  year: 2026
+  status: submitted
+  copyright: "© 2026 Kim Phuc Tran"
+  notes: "Submitted manuscript. Replication materials: https://github.com/kimphuctran/MIPST-KNOW/tree/76592d48f85d8db4aef7e0d556c365355505f3d5"

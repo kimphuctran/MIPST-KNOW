@@ -4,9 +4,11 @@
 
 *Protecting multiple incumbent procedures in sequential testing under dependence uncertainty*
 
-Kim Phuc Tran  
+[Kim Phuc Tran](https://orcid.org/0000-0002-6005-1497)  
 GEMTEX, ENSAIT, Université de Lille, France  
 International Research Institute for Artificial Intelligence and Data Science (IAD), Dong A University, Da Nang, Vietnam
+
+Manuscript © 2026 Kim Phuc Tran · [Bronvermelding](CITATION.cff) · [Onderzoeksmateriaal `76592d4`](https://github.com/kimphuctran/MIPST-KNOW/tree/76592d48f85d8db4aef7e0d556c365355505f3d5)
 
 Een onderhoudsteam wil op verschillende locaties dezelfde diagnoseprocedure gebruiken. Hoeveel juiste diagnoses kunnen verloren gaan als druk en trillingen nooit samen zijn gemeten?
 

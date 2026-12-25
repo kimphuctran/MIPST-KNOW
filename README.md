@@ -2,9 +2,11 @@
 
 English · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
 
-Kim Phuc Tran  
+[Kim Phuc Tran](https://orcid.org/0000-0002-6005-1497)  
 GEMTEX, ENSAIT, Université de Lille, France  
 International Research Institute for Artificial Intelligence and Data Science (IAD), Dong A University, Da Nang, Vietnam
+
+Manuscript © 2026 Kim Phuc Tran · [Citation](CITATION.cff) · [Research materials `76592d4`](https://github.com/kimphuctran/MIPST-KNOW/tree/76592d48f85d8db4aef7e0d556c365355505f3d5)
 
 A maintenance team needs one diagnostic procedure for several installations. How many correct diagnoses could it lose if pressure and vibration readings have never been recorded together?
 
